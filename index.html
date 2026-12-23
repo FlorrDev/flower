@@ -516,52 +516,6 @@
       sendBtn.disabled = false;
     }
 
-    
-      addMsg(text, "user");
-      const petalCard = findPetalCard(text);
-
-      if (petalCard) {
-        addMsg(petalCard, "bot");
-        return;
-      }
-
-      const matchedInfo = findBestAnswer(text);
-
-      if (!generator) {
-        addMsg(`🌸 ${matchedInfo}`, "bot");
-        return;
-      }
-
-      input.disabled = true;
-      sendBtn.disabled = true;
-      const botDiv = addMsg("Thinking... 🌸", "bot");
-
-      try {
-        chatHistory.push({ role: "user", content: text });
-        const promptMessages = [
-          {
-            role: "system",
-            content: `Your name is Flower. You are an up-to-date florr.io expert. Answer the user's question directly and clearly using these verified facts:\n${matchedInfo}`
-          },
-          ...chatHistory.slice(-4)
-        ];
-
-        const output = await generator(promptMessages, {
-          max_new_tokens: 200,
-          temperature: 0.6,
-          do_sample: true
-        });
-        const reply = output[0].generated_text.at(-1).content;
-        chatHistory.push({ role: "assistant", content: reply });
-        botDiv.textContent = reply;
-      } catch (err) {
-        botDiv.textContent = `🌸 ${matchedInfo}`;
-      }
-
-      input.disabled = false;
-      sendBtn.disabled = false;
-    }
-
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const text = input.value.trim();
