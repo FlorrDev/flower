@@ -488,16 +488,220 @@
       });
     }
 
-        function findFlorrngdleCard(query) {
+    function findFlorrngdleCard(query) {
       const q = query.toLowerCase().trim();
       if (/\bflorrngdle\b/i.test(q)) {
         const shuffled = [...PETALS].sort(() => Math.random() - 0.5);
-        const rolled = shuffled.slice(0, 10).map((p, i) => `${i + 1}. ${p.name}`);
-        return `🎲 Florrngdle Random 10-Petal Loadout:\n\n${rolled.join("\n")}\n\nGood luck surviving with this build! 🌸`;
+        const picks = shuffled.slice(0, 10);
+        const rolled = picks.map((p, i) => `${i + 1}. ${p.name}`);
+
+        const achievements = [];
+        let totalPoints = 0;
+
+        function award(rarity, title, desc) {
+          const map = {
+            Common:    { icon: "🟢", pts: 5 },
+            Unusual:   { icon: "🟡", pts: 10 },
+            Rare:      { icon: "🔵", pts: 25 },
+            Epic:      { icon: "🟣", pts: 50 },
+            Legendary: { icon: "🔴", pts: 100 },
+            Mythic:    { icon: "🩵", pts: 125 },
+            Ultra:     { icon: "🩷", pts: 150 },
+            Super:     { icon: "🍀", pts: 200 }
+          };
+          const r = map[rarity];
+          totalPoints += r.pts;
+          achievements.push(`${r.icon} [${rarity} | +${r.pts} pts] ${title} — ${desc}`);
+        }
+
+        const names = picks.map(p => p.name);
+
+        // Categories
+        const healers = ["Rose", "Dahlia", "Leaf", "Magic Leaf", "Yucca", "Starfish", "Fang", "Yggdrasil", "Bandage", "Monstera"];
+        const tanks = ["Rock", "Heavy", "Corn", "Cactus", "Soil", "Sponge", "Cotton", "Magic Cotton", "Root", "Bone", "Moon Rock", "Wax", "Nazar Amulet", "Relic"];
+        const fragile = ["Stinger", "Blood Stinger", "Magic Stinger", "Fang", "Bubble", "Magic Bubble", "Rice", "Crystal"];
+        const magic = picks.filter(p => p.name.startsWith("Magic ") || p.name === "Blueberries" || p.name === "Mana Orb");
+        const mecha = picks.filter(p => p.name.startsWith("Mecha ") || ["Cogwheel", "Laser", "Battery", "Electric Web", "Mimic", "Fragment"].includes(p.name));
+        const gambling = ["Card", "Dice", "Poker Chip", "Domino", "Coin"];
+        const food = ["Grapes", "Pollen", "Honey", "Leaf", "Rice", "Corn", "Peas", "Orange", "Carrot", "Tomato", "Blueberries", "Privet Berry", "Broccoli", "Lentil", "Bean"];
+        const poison = ["Iris", "Grapes", "Pincer", "Uranium", "Privet Berry", "Lotus"];
+        const lightning = ["Lightning", "Blueberries", "Battery", "Electric Web", "Laser", "Mjolnir", "Rubber"];
+        const ocean = ["Jelly", "Lightning", "Claw", "Shell", "Pearl", "Starfish", "Sponge", "Coral", "Bubble", "Magic Bubble", "Fang", "Dead Leaf"];
+        const desert = ["Sand", "Mysterious Stick", "Magic Stick", "Cactus", "Magic Cactus", "Yucca", "Pincer", "Iris", "Nazar Amulet", "Ankh", "Bandage", "Pharaoh's Crown", "Tomb", "Lentil", "Mysterious Powder", "Beetle Egg"];
+        const zeroDmg = picks.filter(p => p.dmg.startsWith("0") || p.dmg === "None");
+        const eggs = picks.filter(p => p.name.includes("Egg"));
+        const crowns = ["Pharaoh's Crown", "Champion's Crown"];
+
+        // Letter counts & alphabetical checks
+        const letters = {};
+        names.forEach(n => {
+          const ch = n[0].toUpperCase();
+          letters[ch] = (letters[ch] || 0) + 1;
+        });
+        const maxLetter = Math.max(...Object.values(letters));
+        const topLetter = Object.keys(letters).find(k => letters[k] === maxLetter);
+        const firstFour = names.slice(0, 4);
+        const isAlpha4 = firstFour.every((val, i, arr) => i === 0 || arr[i - 1].localeCompare(val) <= 0);
+        const isRevAlpha4 = firstFour.every((val, i, arr) => i === 0 || arr[i - 1].localeCompare(val) >= 0);
+
+        // 🟢 COMMON (5 pts)
+        if (!picks.some(p => healers.includes(p.name))) {
+          award("Common", "No Heals Allowed", "Rolled 0 healing petals!");
+        }
+        if (maxLetter === 3) {
+          award("Common", "Alphabet Trio", `3 petals starting with "${topLetter}"!`);
+        }
+        if (picks.filter(p => food.includes(p.name)).length >= 3) {
+          award("Common", "Picnic Basket", "Rolled 3+ edible/plant petals!");
+        }
+        if (picks.filter(p => fragile.includes(p.name)).length >= 3) {
+          award("Common", "Glass Cannon", "Rolled 3+ fragile 1-HP petals!");
+        }
+        if (names.every(n => !n.includes(" "))) {
+          award("Common", "One-Word Wonders", "All 10 petals have single-word names!");
+        }
+        if (picks.filter(p => ocean.includes(p.name)).length >= 3) {
+          award("Common", "Beach Day", "Rolled 3+ Ocean petals!");
+        }
+
+        // 🟡 UNUSUAL (10 pts)
+        if (zeroDmg.length >= 4) {
+          award("Unusual", "Pacifist Run", `${zeroDmg.length} zero-damage petals!`);
+        }
+        if (picks.filter(p => tanks.includes(p.name)).length >= 4) {
+          award("Unusual", "Fortress Build", "Rolled 4+ heavy/tank petals!");
+        }
+        if (picks.filter(p => healers.includes(p.name)).length >= 3) {
+          award("Unusual", "Field Medic", "Rolled 3+ healing petals!");
+        }
+        if (names.includes("Yin Yang") && names.includes("Faster")) {
+          award("Unusual", "Dizzy Spinner", "Rolled Yin Yang + Faster!");
+        }
+        if (picks.filter(p => poison.includes(p.name)).length >= 3) {
+          award("Unusual", "Toxic Waste", "Rolled 3+ Poison petals!");
+        }
+        if (picks.filter(p => desert.includes(p.name)).length >= 4) {
+          award("Unusual", "Desert Nomad", "Rolled 4+ Desert/Pyramid petals!");
+        }
+
+        // 🔵 RARE (25 pts)
+        if (maxLetter === 4) {
+          award("Rare", "Letter Quad", `4 petals starting with "${topLetter}"!`);
+        }
+        if (names.includes("Air") && names.includes("Basic")) {
+          award("Rare", "Starter Pack", "Rolled both Air and Basic!");
+        }
+        if (picks.filter(p => gambling.includes(p.name)).length >= 2) {
+          award("Rare", "High Roller", "Rolled 2+ Gambler/luck petals!");
+        }
+        if (mecha.length >= 3) {
+          award("Rare", "Factory Worker", `Rolled ${mecha.length} Mecha/Factory petals!`);
+        }
+        if (isAlpha4) {
+          award("Rare", "A-B-C-D", "First 4 slots rolled in alphabetical order!");
+        }
+        if (isRevAlpha4) {
+          award("Rare", "Z-Y-X-W", "First 4 slots rolled in reverse alphabetical order!");
+        }
+        if (picks.filter(p => lightning.includes(p.name)).length >= 3) {
+          award("Rare", "High Voltage", "Rolled 3+ Lightning/Electric petals!");
+        }
+        if (names.includes("Bubble") && names.includes("Magic Bubble")) {
+          award("Rare", "Double Trouble Bubbles", "Rolled both Bubble & Magic Bubble!");
+        }
+
+        // 🟣 EPIC (50 pts)
+        if (magic.length >= 3) {
+          award("Epic", "Arcane Master", `Rolled ${magic.length} Magic/Mana petals!`);
+        }
+        if (magic.some(p => p.name !== "Mana Orb") && !names.includes("Mana Orb")) {
+          award("Epic", "Out of Mana!", "Rolled Magic petals with NO Mana Orb!");
+        }
+        if (names.includes("Leaf") && names.includes("Magic Leaf") && names.includes("Golden Leaf") && names.includes("Dead Leaf")) {
+          award("Epic", "Four Seasons", "Rolled all 4 Leaf petals!");
+        }
+        if (names.includes("Clover") && picks.some(p => ["Dice", "Card", "Poker Chip"].includes(p.name))) {
+          award("Epic", "Lucky Streak", "Rolled Clover + a luck petal!");
+        }
+        if (names.includes("Stick") && names.includes("Mysterious Stick") && names.includes("Magic Stick")) {
+          award("Epic", "Bundle of Sticks", "Rolled all 3 Stick petals!");
+        }
+        if (names.includes("Rock") && names.includes("Heavy") && names.includes("Moon Rock")) {
+          award("Epic", "Geologist", "Rolled Rock, Heavy, AND Moon Rock!");
+        }
+
+        // 🔴 LEGENDARY (100 pts)
+        if (eggs.length >= 2) {
+          award("Legendary", "Pet Breeder", "Rolled 2+ Egg summoners!");
+        }
+        if (maxLetter === 5) {
+          award("Legendary", "Pentagram of Letters", `5 petals starting with "${topLetter}"!`);
+        }
+        if (picks.filter(p => gambling.includes(p.name)).length >= 3) {
+          award("Legendary", "ALL IN!", "Rolled 3+ Gambler petals in one loadout!");
+        }
+        if (names.includes("Ankh") && names.includes("Yggdrasil") && names.includes("Bandage")) {
+          award("Legendary", "Immortal Soul", "Rolled Ankh + Yggdrasil + Bandage!");
+        }
+        if (names.includes("Stinger") && names.includes("Blood Stinger") && names.includes("Magic Stinger")) {
+          award("Legendary", "Triple Threat Stingers", "Rolled all 3 Stinger variants!");
+        }
+        if (Object.keys(letters).length === 10) {
+          award("Legendary", "No Repeats", "All 10 petals start with a different letter!");
+        }
+
+        // 🩵 MYTHIC (125 pts)
+        if (zeroDmg.length >= 7) {
+          award("Mythic", "Total Weakling", `${zeroDmg.length}/10 petals deal 0 damage!`);
+        }
+        if (names.includes("Corruption") && names.includes("Blood Stinger")) {
+          award("Mythic", "Cursed Build", "Rolled Corruption + Blood Stinger!");
+        }
+        if (eggs.length === 3) {
+          award("Mythic", "Full Zoo", "Rolled Ant Egg, Beetle Egg, AND Termite Egg!");
+        }
+        if (names.some(n => crowns.includes(n))) {
+          award("Mythic", "Royalty", "Rolled a Unique Crown petal!");
+        }
+        if (picks.filter(p => tanks.includes(p.name)).length >= 7) {
+          award("Mythic", "Unbreakable Wall", "7+ Tank/Defense petals in one roll!");
+        }
+
+        // 🩷 ULTRA (150 pts)
+        if (maxLetter >= 6) {
+          award("Ultra", "Alphabet Overload", `${maxLetter} petals starting with "${topLetter}"!`);
+        }
+        if (names.includes("Square") || names.includes("Mjolnir")) {
+          award("Ultra", "Chosen One", "Rolled Square or Mjolnir!");
+        }
+        if (names.includes("Pharaoh's Crown") && names.includes("Champion's Crown")) {
+          award("Ultra", "Double Monarch", "Rolled BOTH Unique Crowns at once!");
+        }
+        if (zeroDmg.length === 10) {
+          award("Ultra", "True Pacifist", "All 10/10 petals deal 0 damage!");
+        }
+        if (picks.filter(p => healers.includes(p.name)).length >= 6) {
+          award("Ultra", "Walking Hospital", "Rolled 6+ Healing petals at once!");
+        }
+        if (names.includes("Mimic") && (names[0] === "Mimic" || names[9] === "Mimic")) {
+          award("Ultra", "Edge Mimic", "Rolled Mimic in slot 1 or slot 10!");
+        }
+
+        // 🍀 SUPER (200 pts)
+        if (names.includes("Square") && names.includes("Mjolnir") && names.includes("Champion's Crown")) {
+          award("Super", "Divine Trinity", "Rolled Square, Mjolnir, AND Champion's Crown in a single roll!");
+        }
+
+        const achText = achievements.length > 0
+          ? `\n\n🏆 Achievements Unlocked:\n${achievements.join("\n")}\n\n⭐ Total Roll Score: ${totalPoints} pts`
+          : `\n\n🏆 Achievements Unlocked: None this roll — roll again!\n⭐ Total Roll Score: 0 pts`;
+
+        return `🎲 Florrngdle Random 10-Petal Loadout:\n\n${rolled.join("\n")}${achText}`;
       }
       return null;
     }
 
+    
 
     function findClonesCard(query) {
       const q = query.toLowerCase().trim();
