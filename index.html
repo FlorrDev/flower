@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>.io Games Expert (100% Browser AI)</title>
+  <title>Flower — .io Games AI</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; max-width: 700px; margin: 40px auto; padding: 0 20px; }
-    h1 { color: #38bdf8; text-align: center; margin-bottom: 5px; }
+    h1 { color: #f472b6; text-align: center; margin-bottom: 5px; }
     #status { text-align: center; font-size: 14px; color: #94a3b8; margin-bottom: 15px; }
     #chat { background: #1e293b; border-radius: 12px; padding: 20px; height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
     .msg { padding: 10px 14px; border-radius: 8px; max-width: 80%; line-height: 1.4; white-space: pre-wrap; }
@@ -14,18 +14,18 @@
     .bot { background: #334155; align-self: flex-start; }
     form { display: flex; gap: 10px; margin-top: 15px; }
     input { flex: 1; padding: 12px; border-radius: 8px; border: none; background: #1e293b; color: white; font-size: 16px; }
-    button { padding: 12px 20px; border-radius: 8px; border: none; background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
+    button { padding: 12px 20px; border-radius: 8px; border: none; background: #f472b6; color: #0f172a; font-weight: bold; cursor: pointer; }
     button:disabled { background: #475569; cursor: not-allowed; }
   </style>
 </head>
 <body>
-  <h1>🎮 .io Games Expert</h1>
-  <div id="status">Loading AI model into your browser (first visit takes ~1 min)...</div>
+  <h1>🌸 Flower</h1>
+  <div id="status">Loading Flower into your browser (first visit takes ~1 min)...</div>
   <div id="chat">
-    <div class="msg bot">Hey! Once the model finishes loading, ask me for tips, builds, or game picks for any .io game!</div>
+    <div class="msg bot">Hey! I'm Flower 🌸 Once I finish loading, ask me for tips, builds, or game picks for any .io game!</div>
   </div>
   <form id="form">
-    <input id="input" placeholder="Waiting for model to load..." disabled required />
+    <input id="input" placeholder="Waiting for Flower to load..." disabled required />
     <button id="sendBtn" type="submit" disabled>Send</button>
   </form>
 
@@ -38,13 +38,12 @@
     const input = document.getElementById("input");
     const sendBtn = document.getElementById("sendBtn");
 
-    // Compact, fast model that runs well inside a browser tab
     const SELECTED_MODEL = "Llama-3.2-1B-Instruct-q4f16_1-MLC";
 
     const messages = [
       {
         role: "system",
-        content: "You are an expert on .io browser games (Agar.io, Slither.io, Diep.io, Krunker.io, MooMoo.io, Territorial.io, Bloxd.io, Smash Karts). Give concise, gamer-friendly pro tips, upgrade paths, and game recommendations."
+        content: "Your name is Flower. You are a friendly, helpful AI expert on .io browser games (Agar.io, Slither.io, Diep.io, Krunker.io, MooMoo.io, Territorial.io, Bloxd.io, Smash Karts). Give concise, gamer-friendly pro tips, upgrade paths, and game recommendations."
       }
     ];
 
@@ -65,10 +64,10 @@
           }
         });
 
-        statusEl.textContent = "✅ AI Ready (Running 100% in your browser)";
+        statusEl.textContent = "🌸 Flower is ready (Running 100% in your browser)";
         input.disabled = false;
         sendBtn.disabled = false;
-        input.placeholder = "Ask about Diep.io builds, Krunker movement...";
+        input.placeholder = "Ask Flower about Diep.io builds, Krunker movement...";
 
         form.addEventListener("submit", async (e) => {
           e.preventDefault();
