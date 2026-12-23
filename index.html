@@ -63,11 +63,11 @@
   </div>
 
   <div id="chat">
-    <div class="msg bot">Hey! I'm Flower 🌸 Your florr.io guide! Ask me about petals, mobs, biomes, NPCs, crafting, talents, inventory, shop, achievements, guilds, squads, or beginner tips!</div>
+    <div class="msg bot">Hey! I'm Flower 🌸 Your florr.io guide! Type any petal name (like "Stinger", "Glass", "Ankh", "Yggdrasil", or "Thorn") for its exact stats, or ask me about mobs, biomes, NPCs, crafting, talents, inventory, shop, achievements, guilds, squads, or beginner tips!</div>
   </div>
 
   <form id="form">
-    <input id="input" placeholder="Ask Flower anything about florr.io..." required />
+    <input id="input" placeholder="Type any petal name or ask Flower about florr.io..." required />
     <button id="sendBtn" type="submit">Send</button>
   </form>
 
@@ -77,6 +77,115 @@
     const form = document.getElementById("form");
     const input = document.getElementById("input");
     const sendBtn = document.getElementById("sendBtn");
+
+    // Full Petal Stats Database (Common base values; Damage & Health scale 3x per rarity tier)
+    const PETALS = [
+      { name: "Basic", desc: "A nice petal, not too strong but not too weak.", dmg: "10 (scales 3x/tier up to 65.6k Unique)", hp: "10 (scales 3x/tier)", reload: "2.5s", act: "None (passive orbit)", extra: "Starter petal; drops from Flowers in Hel, Ghost, or Rift Victory." },
+      { name: "Light", desc: "Weaker than most petals, but recharges very quickly.", dmg: "13 per particle (more copies at higher rarities)", hp: "5", reload: "0.5s", act: "None (passive orbit)", extra: "Affected by Duplicator. Drops from Baby Ant, Baby Fire Ant, Ladybug." },
+      { name: "Rock", desc: "Extremely durable, but takes a bit longer to recharge.", dmg: "15", hp: "45", reload: "4.0s", act: "None (passive orbit)", extra: "High durability multihit petal. Drops from Rock & Assembling." },
+      { name: "Square", desc: "This shape... it looks familiar...", dmg: "0 (summons Square)", hp: "10", reload: "20.0s", act: "Summons 1 friendly Square of equal rarity", extra: "Extremely rare drop from Square mobs (0.001% spawn)." },
+      { name: "Rose", desc: "Its healing properties are amazing. Not so good at combat though.", dmg: "5", hp: "5", reload: "3.5s", act: "1.5s activation delay after taking damage", extra: "Heals +10 HP (scales 3x/tier) to you and nearby allies. Drops from Ladybug." },
+      { name: "Stinger", desc: "It really hurts, but it's very fragile.", dmg: "100 (scales up to 131k Unique)", hp: "1 (always 1 HP; unaffected by Petal Health)", reload: "4.0s", act: "None (singlehit burst)", extra: "Gains more copies at higher rarities; affected by Duplicator. Drops from Bee, Scorpion." },
+      { name: "Iris", desc: "Very poisonous, but takes a little while to do its work. -50% damage vs other flowers.", dmg: "5 contact + 70 total poison (23.3/s)", hp: "5", reload: "6.0s", act: "3.0s poison duration", extra: "Drops from Beetles, Soldier Ants, Spiders, Centipedes." },
+      { name: "Wing", desc: "It comes and goes.", dmg: "20 (scales up to 131k Unique)", hp: "15", reload: "2.5s", act: "Extends inward & outward along orbit", extra: "Top-tier multihit & Super-hunting petal. Drops from Soldier Ant, Bee, Fly." },
+      { name: "Missile", desc: "You can actually shoot this one.", dmg: "25 (scales up to 164k Unique)", hp: "10", reload: "1.5s", act: "2.0s projectile flight time (slight homing)", extra: "Fires forward when attacking. Drops from Hornet, Wasp." },
+      { name: "Magic Missile", desc: "A stronger version of Missile that requires Mana to reload.", dmg: "35 (lightning/magic burst)", hp: "12", reload: "1.5s (requires Mana)", act: "2.0s projectile flight time", extra: "Magic variant of Missile; drops when Mana Orb is equipped." },
+      { name: "Mecha Missile", desc: "Mechanical missile with high velocity and piercing power.", dmg: "30", hp: "15", reload: "1.5s", act: "2.0s projectile flight time", extra: "Drops from Wasp (Mecha) in Factory." },
+      { name: "Grapes", desc: "It goes eddu. Now with a secret ingredient: poison.", dmg: "3 contact + 17 poison per particle (4 particles)", hp: "5", reload: "2.5s", act: "0.7s poison duration; splits into 4 projectiles", extra: "Affected by Duplicator. Drops from Bush, Evil Centipede." },
+      { name: "Cactus", desc: "Not very strong, but somehow increases your maximum health.", dmg: "5", hp: "15", reload: "1.0s", act: "Passive while equipped", extra: "Adds +20 Max Flower HP (scales 3x/tier). Drops from Cactus." },
+      { name: "Magic Cactus", desc: "Increases your maximum Mana capacity.", dmg: "5", hp: "15", reload: "1.0s", act: "Passive while equipped", extra: "Boosts Max Mana pool for Magic builds; drops with Mana Orb equipped." },
+      { name: "Faster", desc: "It's so light it makes your other petals spin faster.", dmg: "12", hp: "5", reload: "0.5s", act: "Passive while equipped", extra: "Increases petal rotation speed (+0.8 to +2.8 rad/s). Drops from Spider, Leech." },
+      { name: "Bubble", desc: "Physics are for the weak.", dmg: "0", hp: "1 (always 1 HP)", reload: "3.5s", act: "Instant dash when defending/retracting", extra: "Propels flower in opposite direction. Drops from Bubble, Soldier Diver Ant." },
+      { name: "Magic Bubble", desc: "Propels your flower using Mana instead of reloading.", dmg: "0", hp: "1 (always 1 HP)", reload: "0.5s (costs Mana per dash)", act: "Instant Mana-powered dash when defending", extra: "Allows rapid consecutive dashes while Mana lasts." },
+      { name: "Pollen", desc: "Asthmatics beware.", dmg: "19", hp: "5", reload: "2.0s", act: "3.0s ground linger duration", extra: "Drops on floor when extending petals; affected by Duplicator. Drops from Bee, Bumble Bee." },
+      { name: "Dandelion", desc: "Its interesting properties inhibits healing effects on affected units.", dmg: "5", hp: "10", reload: "2.0s", act: "10.0s anti-heal debuff duration", extra: "Reduces target healing by 20% (stacks); fires when attacking. Drops from Dandelion." },
+      { name: "Beetle Egg", desc: "Something interesting might pop out of this.", dmg: "0 (summons Beetle)", hp: "20", reload: "10.0s", act: "1.0s hatch activation time", extra: "Spawns friendly Beetle (or Hel Beetle with Corruption). Drops from Beetle, Hel Beetle." },
+      { name: "Ant Egg", desc: "Something interesting might pop out of this.", dmg: "0 (summons Soldier Ants)", hp: "20", reload: "10.0s", act: "1.0s hatch activation time", extra: "Spawns multiple friendly Soldier Ants (or Termites with Relic). Drops from Ant Hole." },
+      { name: "Termite Egg", desc: "Hatches friendly Soldier Termites to fight alongside you.", dmg: "0 (summons Termites)", hp: "20", reload: "10.0s", act: "1.0s hatch activation time", extra: "Drops from Termite Mound in Jungle/Ant Hell." },
+      { name: "Antennae", desc: "Allows your flower to sense foes farther away.", dmg: "0", hp: "10", reload: "2.0s", act: "Passive while equipped (unstackable)", extra: "Increases camera Field of View (FOV). Drops from Hornet, Wasp, Roach." },
+      { name: "Mecha Antenna", desc: "Mechanical sensor that expands FOV and radar range.", dmg: "0", hp: "15", reload: "2.0s", act: "Passive while equipped", extra: "Drops from Mecha mobs in Factory." },
+      { name: "Heavy", desc: "This thing is so heavy that nothing gets in the way.", dmg: "9", hp: "60", reload: "5.5s", act: "Passive while equipped", extra: "Very high health & knockback; slows petal rotation by 10% multiplicatively. Drops from Rock, Boulder." },
+      { name: "Yin Yang", desc: "This mysterious petal affects the rotation of your petals in unpredictable ways.", dmg: "10", hp: "10", reload: "2.0s", act: "Passive while equipped", extra: "Odd count reverses spin to counterclockwise; even keeps clockwise; splits orbit layers. Drops from Jungle Ladybug." },
+      { name: "Web", desc: "It's really sticky.", dmg: "5", hp: "5", reload: "3.0s", act: "5.0s ground web duration", extra: "Launches onto ground and slows mobs inside. Drops from Spider." },
+      { name: "Electric Web", desc: "Similar to Web, but slows down less in exchange for dealing DPS.", dmg: "5 + chain lightning DPS", hp: "5", reload: "3.0s", act: "5.0s ground web duration", extra: "Drops from Spider (Mecha)." },
+      { name: "Honey", desc: "Mobs love this. Attracts them in a large radius.", dmg: "0", hp: "10", reload: "5.0s", act: "8.0s decoy duration", extra: "Draws mobs up to 1 rarity below Honey's rarity. Drops from Bee, Hornet." },
+      { name: "Leaf", desc: "Gathers energy from the sun to heal your flower passively.", dmg: "13", hp: "10", reload: "1.0s", act: "Continuous passive heal (1 HP/s base)", extra: "Heals passively while equipped regardless of attack/defend stance. Drops from Leafbug." },
+      { name: "Magic Leaf", desc: "Consumes Mana to regenerate health rapidly.", dmg: "13", hp: "10", reload: "1.0s (uses Mana)", act: "Continuous Mana-powered heal", extra: "Stronger healing than regular Leaf while Mana is available." },
+      { name: "Golden Leaf", desc: "A gleaming leaf that reduces reload time of all equipped petals.", dmg: "15", hp: "15", reload: "1.0s", act: "Passive global reload reduction", extra: "Drops from Golden Leafbug in Jungle." },
+      { name: "Dead Leaf", desc: "Withered leaf with high contact damage.", dmg: "22", hp: "8", reload: "1.5s", act: "None (passive orbit)", extra: "Drops from Jungle/Autumn mobs." },
+      { name: "Salt", desc: "Reflects some of the damage you take back to the enemy that dealt it.", dmg: "10 + reflected damage", hp: "10", reload: "2.5s", act: "Passive damage reflection", extra: "Reflects % of incoming damage back to attacker. Drops from Salt, Crab." },
+      { name: "Rice", desc: "Spawns very quickly, but not very strong.", dmg: "4", hp: "1", reload: "0.05s (nearly instant)", act: "None (passive orbit)", extra: "Fastest-reloading petal in the game. Drops from Desert Centipede, Firefly." },
+      { name: "Corn", desc: "Takes a long time to spawn, but has a lot of health.", dmg: "5", hp: "100", reload: "8.0s", act: "None (passive orbit)", extra: "Massive durability for blocking projectiles and multihit tanking. Drops from Centipede, Bumble Bee." },
+      { name: "Sand", desc: "A bunch of sand particles.", dmg: "5 per particle (4 particles)", hp: "3 per particle", reload: "1.5s", act: "None (passive orbit)", extra: "Affected by Duplicator. Drops from Sandstorm, Crab." },
+      { name: "Dust", desc: "Fine particles that blind or chip away at nearby foes.", dmg: "4 per particle", hp: "2", reload: "1.0s", act: "None (passive orbit)", extra: "Fast-cycling multihit particle petal." },
+      { name: "Glass", desc: "Unbreakable; passes straight through mobs without taking damage.", dmg: "12", hp: "Infinite (cannot be broken)", reload: "2.0s", act: "Hits each mob once per second", extra: "Pierces through mobs & projectiles endlessly. Drops from Soldier Ant." },
+      { name: "Coral", desc: "Splits into smaller damaging pieces upon impact.", dmg: "18 + split fragments", hp: "25", reload: "3.0s", act: "Splits on collision", extra: "Drops from Ocean mobs." },
+      { name: "Pincer", desc: "Debilitates enemies temporarily, reducing their movement speed.", dmg: "5 contact + 15 poison (10/s)", hp: "5", reload: "2.5s", act: "1.5s slow & poison duration", extra: "Slows enemies on contact. Drops from Scorpion, Mantis." },
+      { name: "Yucca", desc: "Heals your flower but only while in the defensive position.", dmg: "8", hp: "10", reload: "1.0s", act: "Active only while defending (retracted)", extra: "Stronger healing than Leaf when retracted. Drops from Desert Cactus, Scorpion." },
+      { name: "Magnet", desc: "Increases drop pick up range.", dmg: "0", hp: "10", reload: "2.0s", act: "Passive while equipped (unstackable)", extra: "Expands loot pickup radius; stacks with Magnetism talent. Drops from Jellyfish." },
+      { name: "Yggdrasil", desc: "A dried leaf from the Yggdrasil tree. Rumored to be able to bring the fallen back to life.", dmg: "5", hp: "10", reload: "10.0s", act: "1.5s channel time on dead player", extra: "Revives fallen flowers to 100% base HP. Drops from Jungle Ladybug, Shiny Ladybug." },
+      { name: "Starfish", desc: "Increases health regen while below 75% health.", dmg: "8", hp: "10", reload: "1.0s", act: "Active only below 75% Flower HP", extra: "High passive regen when injured. Drops from Starfish." },
+      { name: "Pearl", desc: "Just drop it off somewhere and use your kinetic powers so you don't lose it.", dmg: "15", hp: "35", reload: "3.0s", act: "Launches outward & tethers back", extra: "High health tethered projectile. Drops from Shell." },
+      { name: "Lightning", desc: "Strikes several nearby enemies.", dmg: "12 chain lightning (bounces across targets)", hp: "5", reload: "2.5s", act: "Instant chain zap on hit", extra: "Hits multiple clustered mobs at once. Drops from Jellyfish, Firefly." },
+      { name: "Mjolnir", desc: "Calls down powerful lightning strikes on nearby foes.", dmg: "45 heavy lightning", hp: "25", reload: "4.0s", act: "Periodic lightning strike", extra: "High-damage Norse hammer petal." },
+      { name: "Jelly", desc: "No one likes touching this.", dmg: "10", hp: "15", reload: "2.0s", act: "Instant knockback on contact", extra: "Pushes mobs away from your flower. Drops from Jellyfish." },
+      { name: "Claw", desc: "Deals extra damage if the victim is above 80% health. -50% damage vs other flowers.", dmg: "10 base + 90 bonus (>80% target HP)", hp: "10", reload: "2.5s", act: "Triggers when target is above 80% HP", extra: "Great opening burst on full-HP mobs. Drops from Crab." },
+      { name: "Shell", desc: "Adds a temporary shield to yourself or allies.", dmg: "5", hp: "10", reload: "3.5s", act: "1.5s activation delay", extra: "Grants decaying over-shield (+15 shield base) to you & nearby allies. Drops from Shell." },
+      { name: "Cutter", desc: "A friend used to own this... now it's time for revenge. Increases body damage.", dmg: "5 petal + bonus Flower Body Damage", hp: "10", reload: "2.0s", act: "Passive while equipped (unstackable)", extra: "Boosts body-ramming damage. Drops from Crab (Mecha)." },
+      { name: "Dahlia", desc: "A small amount of heal but fairly consistent.", dmg: "4 (3 particles)", hp: "5", reload: "2.5s", act: "1.0s heal activation delay", extra: "Heals you & nearby players in 3 small bursts; affected by Duplicator. Drops from Ladybug." },
+      { name: "Bandage", desc: "Heals your flower when it takes damage.", dmg: "5", hp: "10", reload: "3.0s", act: "Triggers on taking damage", extra: "Emergency reactive healing petal." },
+      { name: "Uranium", desc: "Periodically releases radiation. -75% damage versus other flowers.", dmg: "5 + AoE radiation poison/s", hp: "10", reload: "3.0s", act: "Continuous AoE aura while equipped", extra: "Damages all nearby mobs continuously; stronger closer to petal. Drops from Roach, Radioactive mobs." },
+      { name: "Sponge", desc: "Spreads damage taken by the flower over a period of time.", dmg: "5", hp: "15", reload: "4.0s", act: "Spreads incoming damage over 5s–17s+", extra: "Unstackable; if Sponge breaks, remaining stored damage hits at once. Drops from Sponge." },
+      { name: "Cotton", desc: "Absorbs incoming damage before it reaches your flower.", dmg: "5", hp: "25", reload: "3.5s", act: "Passive damage absorption", extra: "Acts as a regenerating damage buffer." },
+      { name: "Magic Cotton", desc: "Absorbs damage by consuming Mana instead of breaking.", dmg: "5", hp: "25", reload: "3.5s (uses Mana)", act: "Converts incoming damage into Mana drain", extra: "Pairs with Magic Cactus & Mana Orb for tanking." },
+      { name: "Soil", desc: "Increases health, but also increases flower size and decreases movement speed.", dmg: "5", hp: "15", reload: "2.0s", act: "Passive while equipped", extra: "Large Max Flower HP boost (+30 base) at the cost of larger hitbox & slower speed. Drops from Ant Hole, Termite Mound, Worm." },
+      { name: "Fang", desc: "Heals based on damage dealt by this petal.", dmg: "15", hp: "1 (always 1 HP)", reload: "2.5s", act: "Instant lifesteal on hit", extra: "Converts a % of damage dealt into Flower HP. Drops from Leech." },
+      { name: "Third Eye", desc: "Expands your mind and extends your petal reach.", dmg: "5", hp: "10", reload: "2.0s", act: "Passive while equipped (unstackable)", extra: "Increases attack extension range; stacks with Reach talent. Drops from Pharaoh Beetle." },
+      { name: "Magic Eye", desc: "Extends petal reach even further using Mana.", dmg: "5", hp: "10", reload: "2.0s (uses Mana)", act: "Passive Mana-boosted reach", extra: "Magic upgrade to Third Eye." },
+      { name: "Peas", desc: "It has multiple particles that fly off whenever the user is attacking or defending.", dmg: "8 per pea (4 peas)", hp: "5", reload: "2.0s", act: "2.0s projectile flight duration", extra: "Fires 4 spread projectiles; affected by Duplicator. Drops from Mantis." },
+      { name: "Blueberries", desc: "A stronger version of Peas which requires Mana to reload.", dmg: "14 lightning/contact per berry (4 particles)", hp: "5", reload: "2.0s (requires Mana)", act: "2.0s projectile flight duration", extra: "Magic variant of Peas; requires Mana Orb. Drops with Mana Orb equipped." },
+      { name: "Stick", desc: "A mysterious stick that summons the forces of the wind.", dmg: "0 (summons Sandstorms)", hp: "10", reload: "8.0s", act: "1.0s summon activation time", extra: "Spawns friendly Sandstorms that orbit/follow you. Drops from Sandstorm." },
+      { name: "Mysterious Stick", desc: "Summons friendly Sandstorms that move as you do.", dmg: "0 (summons Sandstorms)", hp: "10", reload: "8.0s", act: "1.0s summon activation time", extra: "Upgraded summoner stick. Drops from Sandstorm / Oracle craft." },
+      { name: "Magic Stick", desc: "Summons friendly Sandstorms using Mana.", dmg: "0 (summons Sandstorms)", hp: "10", reload: "6.0s (requires Mana)", act: "1.0s summon activation time", extra: "Magic variant of Stick; requires Mana Orb." },
+      { name: "Carrot", desc: "Sturdy and reliable. Can be shot and bounces off walls.", dmg: "14", hp: "12", reload: "1.5s", act: "3.0s projectile bounce duration", extra: "Shoots straight and ricochets off walls. Drops from Baby Termite." },
+      { name: "Bone", desc: "Sturdy. Loses 50% of its armor per hit.", dmg: "14", hp: "16 (+ Armor stat)", reload: "2.5s", act: "Passive armor mitigation", extra: "Only petal with an Armor stat; ignores hits weaker than its armor. Drops from Soldier Termite." },
+      { name: "Plank", desc: "Does 20x damage vs projectiles and petals.", dmg: "10 (200 vs projectiles/petals)", hp: "15", reload: "2.0s", act: "Passive projectile/petal shredder", extra: "Destroys Hornet/Wasp missiles, Mantis peas, and enemy petals. Drops from Worker Termite." },
+      { name: "Tomato", desc: "Gets stronger over time.", dmg: "8 up to 40+ as it charges", hp: "15", reload: "2.5s", act: "Charges up size & damage while loaded", extra: "Hold in orbit before attacking for massive burst damage. Drops from Termite Overmind." },
+      { name: "Root", desc: "Adds armor to the user over time, and the user loses some of it every hit.", dmg: "5", hp: "15", reload: "2.0s", act: "Builds Flower Armor while equipped", extra: "Reduces incoming physical damage by a flat armor amount. Drops from Termite Mound, Bush." },
+      { name: "Nazar Amulet", desc: "Decreases any damage received by 98% up to three hits before reloading.", dmg: "0", hp: "10", reload: "12.0s", act: "Blocks 98% damage for 3 hits while loaded", extra: "Best anti-oneshot survival petal against Super mobs. Drops from Pharaoh Beetle." },
+      { name: "Rubber", desc: "Absorbs any lightning damage received by the flower. Increases knockback taken.", dmg: "5", hp: "15", reload: "2.0s", act: "Passive lightning immunity", extra: "Counters Jellyfish and Firefly lightning chains. Drops from Rubber / Factory." },
+      { name: "Triangle", desc: "Deals more damage the more Triangles you have equipped.", dmg: "12 base (scales multiplicatively per Triangle)", hp: "10", reload: "2.0s", act: "Passive synergy when stacked", extra: "One of the highest-DPS builds when stacking 5–8 Triangles. Drops from Factory / Assembler." },
+      { name: "Sawblade", desc: "High-speed spinning blade that shreds through mobs.", dmg: "22", hp: "35", reload: "3.0s", act: "Continuous multihit shred", extra: "Top meta DPS petal alongside Wing and Triangle. Drops from Spider (Mecha), Wasp (Mecha)." },
+      { name: "Mana Orb", desc: "Generates Mana and allows Magic petals to drop from mobs.", dmg: "5", hp: "10", reload: "2.0s", act: "Passive Mana generation while equipped", extra: "Must be equipped to unlock Magic petal drops from mobs. Drops from Firefly (Magic)." },
+      { name: "Basil", desc: "Increases all healing received.", dmg: "5", hp: "10", reload: "2.0s", act: "Passive while equipped", extra: "Multiplies healing from Rose, Dahlia, Leaf, Yucca, and Fang. Drops from Fire Ant." },
+      { name: "Clover", desc: "Increases your Luck stat.", dmg: "5", hp: "10", reload: "2.0s", act: "Passive while equipped", extra: "Boosts rare mob spawn odds & luck-based petals (Dice, Card, Poker Chip). Drops from Fire Ant, Ladybug." },
+      { name: "Card", desc: "It has random stats every time it reloads.", dmg: "Random per reload", hp: "Random per reload", reload: "1.5s", act: "Rolls new stats on every reload", extra: "Scales with Luck. Drops from Gambler / Hel." },
+      { name: "Poker Chip", desc: "Has a high chance to not take damage from hitting something.", dmg: "14", hp: "10", reload: "2.0s", act: "Dodge chance on collision", extra: "Avoids durability loss on hits; scales with Luck. Drops from Gambler / Hel." },
+      { name: "Dice", desc: "Has a small chance of dealing 35x the damage, increasing with Luck.", dmg: "10 (350 on 35x crit)", hp: "10", reload: "2.0s", act: "Crit chance scales with Luck", extra: "Huge burst crits with Clover & Luck talent. Drops from Gambler / Hel." },
+      { name: "Domino", desc: "Reloads extremely quickly and the damage is random every reload.", dmg: "Random per reload", hp: "8", reload: "0.4s", act: "Rolls new damage every 0.4s", extra: "Fast random-damage multihit petal." },
+      { name: "Clay", desc: "Deals more damage the more distance the player has travelled since it loaded.", dmg: "8 up to 35+ with movement", hp: "12", reload: "2.0s", act: "Charges damage as you move", extra: "Rewards constant kiting and movement." },
+      { name: "Bean", desc: "Deals more damage if there aren't any friendly players nearby.", dmg: "12 (boosted when solo)", hp: "12", reload: "2.0s", act: "Solo damage bonus when no flowers nearby", extra: "Best for solo biome farming." },
+      { name: "Broccoli", desc: "Ejects particles upon impact, much like a combination of Coin and Peas.", dmg: "12 + ejected shrapnel particles", hp: "15", reload: "2.5s", act: "Burst particles on collision", extra: "Great crowd-control multihit petal." },
+      { name: "Coin", desc: "Stronger variant of Basic.", dmg: "15", hp: "15", reload: "2.0s", act: "None (passive orbit)", extra: "Also used as currency with the Desert Trader NPC." },
+      { name: "Cogwheel", desc: "Makes the user's petal rotation move in steps of 60 degrees.", dmg: "14", hp: "15", reload: "2.0s", act: "Snaps petal rotation in 60° steps", extra: "Unique rhythmic hit pattern. Drops from Mecha mobs." },
+      { name: "Laser", desc: "Generates a red line that deals damage to anything it touches.", dmg: "Continuous Lightning/Beam DPS", hp: "10", reload: "3.0s", act: "Fires beam line while attacking", extra: "Long-range beam petal from Factory/Mecha." },
+      { name: "Battery", desc: "Discharges a Lightning zap every time the flower is hit, reloading every 3 zaps.", dmg: "Equal to Lightning of same rarity", hp: "10", reload: "3.0s (after 3 zaps)", act: "Triggers automatically when hit", extra: "Defensive counter-zap petal." },
+      { name: "Lotus", desc: "Reduces ongoing Poison Damage by a flat amount.", dmg: "5", hp: "10", reload: "2.0s", act: "Passive Poison Resistance", extra: "Counters Scorpions, Spiders, and Centipedes in Desert/Sewers." },
+      { name: "Air", desc: "Makes your flower larger and lighter.", dmg: "0", hp: "5", reload: "2.0s", act: "Passive Flower Radius modifier", extra: "Changes flower size." },
+      { name: "Ankh", desc: "When broken, teleports your flower back to the spot where it broke.", dmg: "0", hp: "10", reload: "256.5s (shorter at higher rarities)", act: "Triggers on break to warp you back", extra: "Great for escaping danger or returning to fights. Drops from Mummy & Pharaoh Beetles." },
+      { name: "Compass", desc: "Points toward rare spawns and active Super mobs.", dmg: "0", hp: "10", reload: "2.0s", act: "Passive directional pointer", extra: "Helps locate Super mobs & special portals." },
+      { name: "Talisman of Evasion", desc: "Grants a chance to completely evade incoming damage.", dmg: "0", hp: "10", reload: "2.0s", act: "Passive evasion % chance", extra: "Scales with rarity to dodge lethal hits." },
+      { name: "Mysterious Powder", desc: "Increases your flower's movement speed.", dmg: "0", hp: "10", reload: "2.0s", act: "Passive movement speed boost", extra: "Helps outrun fast mobs or kite bosses." },
+      { name: "Dark Mark", desc: "Marks targets to take increased damage or triggers dark effects.", dmg: "12", hp: "10", reload: "2.5s", act: "Applies mark debuff on hit", extra: "Drops from Hel / dark mobs." },
+      { name: "Shovel", desc: "Digs underground to avoid attacks temporarily.", dmg: "5", hp: "15", reload: "6.0s", act: "Brief burrow invulnerability", extra: "Utility survival petal." },
+      { name: "Blood Stinger", desc: "Similar to Stinger, but reloads faster at the cost of damaging the user each reload.", dmg: "100", hp: "1 (always 1 HP)", reload: "2.0s (2x faster than Stinger)", act: "Costs Flower HP every time it reloads", extra: "Pair with strong healing (Rose/Fang/Yucca). Drops from Hel mobs." },
+      { name: "Blood Sacrifice", desc: "Spawns a hostile mob of equal rarity upon the user's death.", dmg: "0", hp: "10", reload: "On death", act: "Triggers when your flower dies", extra: "Mob type depends on the biome you die in. Drops from Hel." },
+      { name: "Mysterious Relic", desc: "Increases max health by a %, sharing damage taken with nearby Relic users.", dmg: "5", hp: "15", reload: "2.0s", act: "Passive % Max HP + damage sharing", extra: "Also turns Ant Egg summons into Soldier Termites!" },
+      { name: "Corruption", desc: "Corrupts summons and unlocks Hel interactions.", dmg: "5", hp: "10", reload: "2.0s", act: "Passive while equipped", extra: "Turns Beetle Egg summons into friendly Hel Beetles." },
+      { name: "Totem", desc: "Places a totemic area effect on the ground.", dmg: "0", hp: "15", reload: "6.0s", act: "Area buff/effect duration", extra: "Support utility petal." },
+      { name: "Bur", desc: "Sticks to enemies and reduces their armor.", dmg: "8", hp: "5", reload: "2.0s", act: "Armor-shred debuff duration", extra: "Helps melt high-armor mobs. Drops from Mantis, Bush." },
+      { name: "Thorn", desc: "Pokes up from the ground around you to pierce enemies before sinking back down.", dmg: "18 (pierce damage)", hp: "12", reload: "2.5s", act: "Periodic ground-spike emergence", extra: "Added in Dec 2026! Drops from Cactus mobs (starting at Common)." }
+    ];
 
     const TOPICS = [
       {
@@ -104,7 +213,7 @@
         answer: "florr.io Shop & Stars:\n• Rotating Offers: Displays 10 petals that rotate every 20 hours (you can lock a slot so it doesn't rotate). Base prices start at 20 Stars (Legendary), 400 (Mythic), 12,000 (Ultra), and 600,000 (Super), sometimes with quantity multipliers or discounts.\n• Earning Stars & Drop Boosts: Complete Daily Challenges (refresh every 6 hours) to earn free Stars. Claim your free 1-hour 2x drop boost every 23 hours—keep a 7-day login streak to upgrade it to a 3x drop boost!"
       },
       {
-        keys: ["changelog", "update", "updates", "new", "thorn", "recent"],
+        keys: ["changelog", "update", "updates", "new", "recent"],
         answer: "Recent florr.io Changelog & Updates:\n• New Thorn Petal (Dec 2026): Dropped by Cactus mobs (starting at Common); pokes up from the ground around you to deal pierce damage before sinking back down.\n• Talent & Rarity Overhaul: Crafting talents were removed, Unique talents can be stacked, Luck talent was added, and Eternal tier was introduced.\n• Note: Many minor balance patches are posted in the official Discord #versions channel rather than the title-screen Changelog."
       },
       {
@@ -128,8 +237,8 @@
         answer: "florr.io Beginner's Guide:\n1. Training Grounds & Garden: Farm Bees and Ladybugs until you have at least 4 Unusual Stingers and 1 Unusual Rose, then exit through the green portal to Garden. Avoid Hornets at first!\n2. Settings First: Turn OFF 'Equip drops' in Settings so weak loot doesn't replace your good petals.\n3. Early Crafting: Craft Common -> Unusual (64% chance) right away for a big power spike.\n4. Next Step: Head into Ant Hell Chamber 1 (keep distance from Soldier Ants) to farm Glass petals and upgrade your Loadout & Reload talents."
       },
       {
-        keys: ["petal", "petals", "build", "yin yang", "yinyang", "antenna", "third eye", "mana", "heal", "tank", "dps", "summon"],
-        answer: "florr.io Petals by Category (120 Total):\n• Multihit & Singlehit DPS: Wing, Stinger, Blood Stinger, Triangle (scales with copies), Sawblade, Rock, Pearl, Light, Lightning, Rice, Sand, and Thorn.\n• Ranged & Summons: Missile, Peas, Grapes, Carrot (bounces), Broccoli, Ant Egg, Beetle Egg, Mysterious/Magic Stick (summons Sandstorms), and Square.\n• Healing: Rose, Dahlia, Leaf, Yucca, Starfish, and Fang (lifesteal).\n• Tanking & Defense: Cactus & Soil (max HP), Sponge (spreads damage over time), Cotton (absorbs hits), Root (builds armor), Nazar Amulet (blocks 98% damage for 3 hits), and Rubber (absorbs lightning).\n• Utility & Magic: Yin-Yang (odd count reverses spin), Third Eye (reach), Faster (spin speed), Bubble (dash), Magnet (pickup), and Mana Orb (unlocks Magic petal drops)."
+        keys: ["petal", "petals", "build", "builds", "mana", "heal", "tank", "dps", "summon"],
+        answer: "florr.io Petals by Category (Type any petal's exact name to see its full stats!):\n• Multihit & Singlehit DPS: Wing, Stinger, Blood Stinger, Triangle, Sawblade, Rock, Pearl, Coral, Glass, Dust, Light, Lightning, Mjolnir, Rice, Sand, Thorn, Coin, Domino, Clay, Bean, Broccoli, Card, Poker Chip, and Dice.\n• Ranged & Summons: Missile, Magic Missile, Mecha Missile, Peas, Blueberries, Grapes, Carrot, Laser, Ant Egg, Beetle Egg, Termite Egg, Stick, Mysterious Stick, Magic Stick, Square, Blood Sacrifice, Totem, and Shovel.\n• Healing & Tanking: Rose, Dahlia, Leaf, Magic Leaf, Golden Leaf, Dead Leaf, Yucca, Starfish, Fang, Yggdrasil, Bandage, Cactus, Magic Cactus, Soil, Sponge, Cotton, Magic Cotton, Root, Bone, Plank, Heavy, Nazar Amulet, and Rubber.\n• Utility & Magic: Antennae, Mecha Antenna, Yin Yang, Faster, Bubble, Magic Bubble, Magnet, Third Eye, Magic Eye, Mana Orb, Basil, Clover, Ankh, Compass, Talisman of Evasion, Mysterious Relic, Mysterious Powder, Corruption, Dark Mark, Cogwheel, Lotus, Salt, Jelly, and Air."
       },
       {
         keys: ["mob", "mobs", "boss", "square", "shiny", "health", "hp"],
@@ -149,7 +258,23 @@
       return div;
     }
 
+    function findPetalCard(query) {
+      const q = query.toLowerCase().trim();
+      const sorted = [...PETALS].sort((a, b) => b.name.length - a.name.length);
+      for (const p of sorted) {
+        const pName = p.name.toLowerCase();
+        const regex = new RegExp(`\\b${pName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+        if (q === pName || regex.test(q)) {
+          return `🌸 ${p.name} Petal Stats:\n• Description: "${p.desc}"\n• Base Damage (Common): ${p.dmg}\n• Base Health (Common): ${p.hp}\n• Base Reload Time: ${p.reload}\n• Activation / Duration: ${p.act}\n• Notes & Drop: ${p.extra}`;
+        }
+      }
+      return null;
+    }
+
     function findBestAnswer(query) {
+      const petalMatch = findPetalCard(query);
+      if (petalMatch) return petalMatch;
+
       const q = query.toLowerCase();
       let best = null;
       let bestScore = 0;
@@ -166,11 +291,18 @@
       }
 
       if (best) return best;
-      return "Ask me anything about florr.io! Try asking about:\n• Talent tree, Crafting odds & Rarities\n• Inventory, Settings, Achievements & Shop\n• Biomes, Subbiomes & NPCs (Trader, Oracle, Titan, Assembler, Gambler)\n• Petals, Mobs, Best farming spots, Squads, Guilds & Beginner tips";
+      return "Type any florr.io petal name (like 'Stinger', 'Glass', 'Ankh', 'Yggdrasil', or 'Thorn') for its exact stats, or ask me about:\n• Talent tree, Crafting odds & Rarities\n• Inventory, Settings, Achievements & Shop\n• Biomes, Subbiomes & NPCs (Trader, Oracle, Titan, Assembler, Gambler)\n• Mobs, Best farming spots, Squads, Guilds & Beginner tips";
     }
 
     async function handleQuestion(text) {
       addMsg(text, "user");
+      const petalCard = findPetalCard(text);
+
+      if (petalCard) {
+        addMsg(petalCard, "bot");
+        return;
+      }
+
       const matchedInfo = findBestAnswer(text);
 
       if (!generator) {
