@@ -57,13 +57,13 @@
 
   <div class="chips">
     <button class="chip" data-q="How do I loot Supers and Uniques?">🌸 Looting Supers</button>
-    <button class="chip" data-q="Tell me about all biomes and special NPCs">🗺️ Biomes & NPCs</button>
-    <button class="chip" data-q="What are the best petal builds for farming and Super hunting?">⚔️ Best Builds</button>
-    <button class="chip" data-q="Explain talents, crafting, and rarities">✨ Talents & Crafting</button>
+    <button class="chip" data-q="Tell me about all biomes, subbiomes, and NPCs">🗺️ Biomes & NPCs</button>
+    <button class="chip" data-q="What are the best petal builds and farming spots?">⚔️ Builds & Farming</button>
+    <button class="chip" data-q="Explain the updated talent tree, crafting odds, and shop">✨ Talents & Crafting</button>
   </div>
 
   <div id="chat">
-    <div class="msg bot">Hey! I'm Flower 🌸 Your florr.io guide! Ask me about petals, builds, mobs, biomes, NPCs, crafting, talents, or looting Supers!</div>
+    <div class="msg bot">Hey! I'm Flower 🌸 Your florr.io guide! Ask me about petals, mobs, biomes, NPCs, crafting, talents, inventory, shop, achievements, guilds, squads, or beginner tips!</div>
   </div>
 
   <form id="form">
@@ -80,40 +80,60 @@
 
     const TOPICS = [
       {
-        keys: ["loot super", "get super", "super mob", "super petal", "super drop", "supers", "ultra", "unique", "eternal", "square", "shiny"],
-        answer: "Looting Supers, Uniques & Eternals in florr.io:\n• Global Alerts: Reach Level 75+ to see server-wide Super spawn and death messages in chat.\n• Damage Threshold: Super mobs have 4,374,000x a Common mob's HP! You must deal enough damage before it dies and stay alive nearby. Use high-DPS or long-range petals (Wing, Stinger, Missile, Sawblade, Triangle, Third Eye).\n• Squad Sharing: Always join a Squad (up to 4 players) before the fight—looting thresholds are averaged across your squad so teammates share drops.\n• Crafting Up: Combine 5 Ultras in Craft for a chance at Super, bring Supers to the Titan in Jungle for Uniques, or visit the Oracle in Ocean for guaranteed crafts.\n• Ultra-Rare Spawns: Watch out for Squares (0.001% spawn chance) and Super Shiny Ladybugs!"
+        keys: ["talent", "tp", "duplicator", "reach", "loadout", "slot", "magnetism", "reload", "luck", "rotation", "health talent"],
+        answer: "Updated florr.io Talent Tree (Crafting talents were removed—anyone can craft any rarity now!):\n• Loadout Slots: Unlocks slots 6 through 10 (costs 3 / 6 / 9 / 12 / 15 TP, 45 TP total).\n• Reload: Speeds up petal cooldowns and cuts swap delay down to 0s; scales up to Eternal Reload (150 cumulative TP across all tiers).\n• Duplicator: Adds an extra copy to multi-particle petals; Super Duplicator duplicates your leftmost Super petal, and Eternal Duplicator extends it to Uniques/Eternals (100 TP cumulative).\n• Health & Petal Health: Boosts Flower max HP (up to 1060%+) and Petal durability (up to 404.56% at Eternal for 90 TP cumulative).\n• Luck: Raises luck stat to boost rare mob spawns and luck-based petal effects.\n• Antennae, Magnetism & Petal Rotation: Expands camera FOV (+25% / +50%), boosts item pickup range (+1000 while alive, stacks with Magnet), and increases spin speed (up to 5.5 rad/s)."
       },
       {
-        keys: ["biome", "map", "garden", "desert", "ocean", "jungle", "sewer", "ant hell", "hel", "factory", "pyramid"],
-        answer: "florr.io Biomes & Zones:\n• Garden: Starter biome with Bees, Ladybugs, Rocks, Ants, Centipedes, and Hornets.\n• Desert & Pyramid: Scorpions, Desert Centipedes, Beetles, Sandstorms, Mummy/Pharaoh Beetles, plus the roaming Trader NPC.\n• Ocean: Jellyfish, Crabs, Starfish, Shells, Leeches, and the Oracle NPC.\n• Jungle: Leafbugs, Golden Leafbugs, Mantises, Wasps, Fireflies, Termite Mounds, and the Titan NPC.\n• Ant Hell: Split into Ants (top-left), Fire Ants (bottom-left), and Termites (right)—best spot to farm Glass, Bone, Carrot, and Eggs.\n• Sewers & Factory: Maze-like Sewers (Roaches, Silverfish, Moths, Spiders) and Factory (Mecha mobs + the Assembler).\n• Hel: Endgame danger zone with Hel Beetles, Hel Spiders, Hel Centipedes, and the Gambler NPC."
+        keys: ["craft", "crafting", "odds", "chance", "average", "fail", "rarity", "rarities"],
+        answer: "florr.io Crafting Menu & Exact Odds:\n• How it works: Combine 5 matching petals in the Craft tab (if you hold a huge stack, it crafts in bulk instantly instead of spinning). Failed rolls destroy 1 to 4 petals.\n• Rarity Ladder & Success Rates:\n  - Common -> Unusual: 64% (~6.4 petals avg)\n  - Unusual -> Rare: 32% (~10.3 petals avg)\n  - Rare -> Epic: 16% (~18.1 petals avg)\n  - Epic -> Legendary: 8% (~33.8 petals avg)\n  - Legendary -> Mythic: 4% (~65 petals avg)\n  - Mythic -> Ultra: 2% (~127.5 petals avg)\n  - Ultra -> Super: 1% (~252.5 petals avg, triggers server announcement!)\n  - Super -> Eternal: 0.1% (~2,502.5 petals avg)"
       },
       {
-        keys: ["npc", "trader", "oracle", "titan", "assembler", "gambler", "shop", "forge"],
-        answer: "florr.io Special NPCs & Forges:\n• Trader (Desert): Roams the Desert biome (often near the Garden portal) to trade petals.\n• Oracle (Ocean): Offers guaranteed petal crafts so you never lose petals on a failed roll.\n• Titan (Jungle): Upgrades Super petals into Unique petals.\n• Assembler (Factory): Special crafting/assembling station for Factory and Mecha petals.\n• Gambler (Hel): High-risk NPC located inside the Hel realm."
+        keys: ["inventory", "equip", "swap", "shortcut", "hotkey", "preset"],
+        answer: "florr.io Inventory & Loadout Controls:\n• Two-Row Loadout: You have 5 to 10 active top slots (depending on Loadout Talents) plus an equal number of secondary swap slots underneath.\n• Quick Controls: Press R or X (or tap the swap arrow on iPad) to flip active and secondary rows. Press number keys 1–0 to swap individual slots, or use K/L + 0–9 to save/load full loadout presets.\n• Gallery & Filtering: Open the Inventory tab to inspect petal stats, rarity counts, and check the Mob Gallery for drop tables."
       },
       {
-        keys: ["talent", "tp", "duplicator", "reach", "loadout", "slot", "magnetism", "reload", "level"],
-        answer: "florr.io Talent Tree & TP Tips:\n• Loadout Slots: Unlock extra petal slots (up to 10 total active slots for 45 cumulative TP).\n• Duplicator: Adds extra copies to stacked petals—and at high tiers, duplicates your leftmost Super/Unique petal!\n• Reach & Antennae: Reach stacks with Third Eye for huge attack range; Antennae permanently expands your camera FOV without needing an Antennae petal equipped.\n• Reload & Petal Health: Essential for faster firing and keeping multihit petals alive against high-armor mobs."
+        keys: ["setting", "settings", "audio", "sound", "screen shake", "damage number", "equip drop", "quality"],
+        answer: "Recommended florr.io Settings:\n• Gameplay: Turn OFF 'Equip drops' so weak ground pickups don't overwrite your build mid-fight, turn ON 'Damage numbers', and enable 'Movement helper' if playing with mouse/touch.\n• Visuals & Lag: Lower 'Quality', turn ON 'Hide other petals' during crowded Super fights, and disable 'Screen shake'.\n• Audio: Sound effects and an Audio tab exist in Settings (unlockable via localStorage['audio'] = 'pls' in desktop console if hidden)."
+      },
+      {
+        keys: ["achievement", "achievements", "rosette", "plinko"],
+        answer: "florr.io Achievements (Red Rosette Icon at top):\n• Overview: Over 130 total achievements spanning Common through Unique/Eternal tiers, including hidden secret achievements and an auto-track toggle.\n• What they cover: Mob kills, XP levels, exploring biomes, trading with NPCs, Plinko, squad revivals, and crafting milestones (like 'Consolation Prize' for losing 4 petals in one craft, 'The Lucky One' for 10 crafts in a row, and 'Wasteful Crafting'). Note: Achievements no longer award TP."
+      },
+      {
+        keys: ["shop", "star", "stars", "daily", "challenge", "streak", "2x", "3x"],
+        answer: "florr.io Shop & Stars:\n• Rotating Offers: Displays 10 petals that rotate every 20 hours (you can lock a slot so it doesn't rotate). Base prices start at 20 Stars (Legendary), 400 (Mythic), 12,000 (Ultra), and 600,000 (Super), sometimes with quantity multipliers or discounts.\n• Earning Stars & Drop Boosts: Complete Daily Challenges (refresh every 6 hours) to earn free Stars. Claim your free 1-hour 2x drop boost every 23 hours—keep a 7-day login streak to upgrade it to a 3x drop boost!"
+      },
+      {
+        keys: ["changelog", "update", "updates", "new", "thorn", "recent"],
+        answer: "Recent florr.io Changelog & Updates:\n• New Thorn Petal (Dec 2026): Dropped by Cactus mobs (starting at Common); pokes up from the ground around you to deal pierce damage before sinking back down.\n• Talent & Rarity Overhaul: Crafting talents were removed, Unique talents can be stacked, Luck talent was added, and Eternal tier was introduced.\n• Note: Many minor balance patches are posted in the official Discord #versions channel rather than the title-screen Changelog."
+      },
+      {
+        keys: ["biome", "subbiome", "map", "garden", "desert", "ocean", "jungle", "sewer", "ant hell", "hel", "factory", "pyramid", "termite", "training"],
+        answer: "florr.io Biomes & Subbiomes:\n• Training Grounds -> Garden: Beginner zones with Bees, Ladybugs, Rocks, Ants, Centipedes, and Hornets.\n• Desert & Pyramid (Bottom-Left): Scorpions, Desert Centipedes, Beetles, Sandstorms, plus the Pyramid subbiome (Mummy & Pharaoh Beetles) and the Trader NPC.\n• Ocean (Top-Right): Jellyfish, Crabs, Starfish, Shells, Leeches, and the Oracle NPC.\n• Jungle & Termite Mound: Leafbugs, Golden Leafbugs, Mantises, Wasps, Bushes, Fireflies, Termite Mounds, and the Titan NPC.\n• Ant Hell Subbiomes: Split into Ants (top-left), Fire Ants (bottom-left), and Termites (right).\n• Sewers, Factory & Hel: Maze-like Sewers (Roaches, Silverfish, Moths, Spiders), Factory (Mecha mobs + Assembler), and endgame Hel (Hel Beetles/Spiders/Centipedes + Gambler)."
+      },
+      {
+        keys: ["npc", "trader", "oracle", "titan", "assembler", "gambler", "crystal", "special entity"],
+        answer: "florr.io NPCs (Special Entities) & How They Work:\n• Trader (Roams Desert): Trades your petals for Coins of matching rarity.\n• Oracle (Ocean): Performs guaranteed crafts (such as Magic items or high-tier upgrades) without the risk of losing petals on a failed roll.\n• Titan (Jungle): Forges 5 Super petals into 1 Unique petal.\n• Assembler (Factory): Special crafting station for Factory/Mecha components.\n• Crystal & Gambler (Crystal Room / Hel): High-risk endgame NPCs for rare exchanges."
       },
       {
         keys: ["squad", "guild", "command", "chat", "team", "friend", "revive"],
-        answer: "florr.io Squads & Guilds:\n• Squads (up to 4 players): Type /squad-create or /squad-invite <player>. Squadmates appear as pink dots on the minimap, can revive each other, and share Super mob loot thresholds.\n• Guilds (up to 100 players): Requires Level 25 (or Level 10 for guests). Use /guild-create, /guild-invite, and /guild <message> for cross-server chat and guild tags."
+        answer: "florr.io Squads & Guilds:\n• Squads (up to 4 players): Use /squad-create or /squad-invite <name>. Squadmates show as pink dots on your minimap, can revive downed teammates, and average their damage together so everyone shares Super mob loot.\n• Guilds (up to 100 players): Requires Level 25 (Level 10 for guests). Use /guild-create, /guild-invite, and /guild <message> for cross-server guild chat and guild tags."
       },
       {
-        keys: ["build", "farm", "farming", "loadout", "setup", "combo", "best"],
-        answer: "Popular florr.io Loadouts:\n• Super Mob Hunting: High-range/DPS petals (Missile, Wing, Triangle, Sawblade, Third Eye) + Magnet + 1–2 Rose/Dahlia for emergency heals + Bubble for dodging.\n• AFK / Semi-AFK Farming: Heavy/Root/Cactus or Sponge + Leaf/Yucca/Fang lifesteal + Yin-Yang + Magnet.\n• Glass Cannon DPS: Stacked Stingers/Triangles/Wings + Faster + Yin-Yang (odd count reverses spin to hit faster) + Nazar Amulet to survive big hits."
+        keys: ["farm", "farming", "grind", "best place", "xp", "level", "loot super", "super", "unique", "eternal"],
+        answer: "Best Places to Farm & Loot Supers in florr.io:\n• Early Game: Garden for Common/Unusual Stingers & Roses -> Ant Hell (Soldier Ants) for Glass, Wing, and fast XP.\n• Mid/Late Game: Desert & Pyramid for Eggs, Pincers, and Coins; Ocean for Lightning, Magnet, and Pearls; Jungle for Leaf, Peas, and Magic Fireflies (Mana Orbs).\n• Hunting Supers (Level 75+ for global spawn alerts): Join a 4-player Squad, use long-range/high-DPS petals (Missile, Wing, Triangle, Sawblade, Third Eye), deal at least 1% of the Super's HP (top 25 damagers), and stay alive nearby until it dies."
       },
       {
-        keys: ["petal", "yin yang", "yinyang", "antenna", "third eye", "mana", "heal", "tank", "dps", "rose", "wing", "stinger", "sponge", "nazar"],
-        answer: "florr.io Petals by Role:\n• DPS & Multihit: Wing, Stinger, Rock, Pearl, Sawblade, Triangle (scales with count), Tomato (charges up), and Carrot (bounces off walls).\n• Ranged & Summons: Missile, Pollen, Peas, Grapes, and Egg (spawns friendly Ants/Beetles).\n• Healing: Rose, Dahlia, Leaf, Yucca, and Fang (lifesteal on hit).\n• Defense & Tanking: Cactus & Soil (max HP), Sponge (spreads damage over time), Cotton (absorbs damage), Root (armor), Nazar Amulet (blocks 98% damage for 3 hits), and Rubber (blocks lightning).\n• Utility: Yin-Yang (odd count reverses spin; even keeps clockwise), Third Eye (extends reach), Faster (spin speed), Bubble (dash boost), Magnet (pickup range), and Mana Orb (powers Magic petals)."
+        keys: ["beginner", "start", "guide", "new player", "how to play"],
+        answer: "florr.io Beginner's Guide:\n1. Training Grounds & Garden: Farm Bees and Ladybugs until you have at least 4 Unusual Stingers and 1 Unusual Rose, then exit through the green portal to Garden. Avoid Hornets at first!\n2. Settings First: Turn OFF 'Equip drops' in Settings so weak loot doesn't replace your good petals.\n3. Early Crafting: Craft Common -> Unusual (64% chance) right away for a big power spike.\n4. Next Step: Head into Ant Hell Chamber 1 (keep distance from Soldier Ants) to farm Glass petals and upgrade your Loadout & Reload talents."
       },
       {
-        keys: ["craft", "crafting", "rarity", "rarities", "chance", "fail"],
-        answer: "florr.io Rarities & Crafting:\n• Rarity Ladder: Common -> Unusual -> Rare -> Epic -> Legendary -> Mythic -> Ultra -> Super -> Unique -> Eternal.\n• Standard Craft: Put 5 identical petals into the Craft tab to attempt an upgrade (failed attempts destroy 1 to 4 petals).\n• Guaranteed & Special Crafts: Visit the Oracle in Ocean for guaranteed crafts without failing, or bring Supers to the Titan in Jungle for Unique petals."
+        keys: ["petal", "petals", "build", "yin yang", "yinyang", "antenna", "third eye", "mana", "heal", "tank", "dps", "summon"],
+        answer: "florr.io Petals by Category (120 Total):\n• Multihit & Singlehit DPS: Wing, Stinger, Blood Stinger, Triangle (scales with copies), Sawblade, Rock, Pearl, Light, Lightning, Rice, Sand, and Thorn.\n• Ranged & Summons: Missile, Peas, Grapes, Carrot (bounces), Broccoli, Ant Egg, Beetle Egg, Mysterious/Magic Stick (summons Sandstorms), and Square.\n• Healing: Rose, Dahlia, Leaf, Yucca, Starfish, and Fang (lifesteal).\n• Tanking & Defense: Cactus & Soil (max HP), Sponge (spreads damage over time), Cotton (absorbs hits), Root (builds armor), Nazar Amulet (blocks 98% damage for 3 hits), and Rubber (absorbs lightning).\n• Utility & Magic: Yin-Yang (odd count reverses spin), Third Eye (reach), Faster (spin speed), Bubble (dash), Magnet (pickup), and Mana Orb (unlocks Magic petal drops)."
       },
       {
-        keys: ["mob", "mobs", "ant", "hornet", "beetle", "ladybug", "spider", "centipede", "jellyfish", "mantis", "wasp", "roach", "hel"],
-        answer: "Notable florr.io Mobs & Drops:\n• Garden: Hornets (Missile/Antennae), Ladybugs (Rose/Light), Bees (Stinger/Honey), Rock (Rock/Heavy).\n• Ant Hell: Soldier Ants (Glass/Wing), Fire Ants (Clover/Basil), Termites (Carrot/Stick).\n• Desert: Beetles (Egg/Pincer), Scorpions (Iris/Stinger), Sandstorms (Sand/Stick).\n• Ocean: Jellyfish (Lightning/Magnet), Crabs (Claw/Sand), Shells (Pearl), Starfish (Starfish).\n• Jungle: Leafbugs (Leaf), Mantises (Peas/Bur), Wasps (Missile/Antennae), Fireflies (Lightning/Mana Orb)."
+        keys: ["mob", "mobs", "boss", "square", "shiny", "health", "hp"],
+        answer: "florr.io Mobs & Rarity Scaling:\n• Rarity HP Multiplier (vs Common): Unusual (3.75x), Rare (13.5x), Epic (54x), Legendary (324x), Mythic (3,159x), Ultra (145,800x), Super (4,374,000x), Unique & Eternal (26,244,000x).\n• Looting Thresholds: Normal mobs require dealing ~15% damage (top 4 players); Super+ mobs require dealing 1% damage (top 25 players).\n• Ultra-Rare Mobs: Watch for Squares (0.001% spawn chance, drops Square summoner petal) and Super Shiny Ladybugs!"
       }
     ];
 
@@ -146,7 +166,7 @@
       }
 
       if (best) return best;
-      return "Ask me anything about florr.io! Try asking about:\n• Looting Supers, Uniques & Eternals\n• Biomes & Special NPCs (Trader, Oracle, Titan, Assembler, Gambler)\n• Petals & Best Builds (DPS, Healing, Tanking, Farming)\n• Crafting, Rarities, Talents, Squads & Guilds";
+      return "Ask me anything about florr.io! Try asking about:\n• Talent tree, Crafting odds & Rarities\n• Inventory, Settings, Achievements & Shop\n• Biomes, Subbiomes & NPCs (Trader, Oracle, Titan, Assembler, Gambler)\n• Petals, Mobs, Best farming spots, Squads, Guilds & Beginner tips";
     }
 
     async function handleQuestion(text) {
@@ -167,13 +187,13 @@
         const promptMessages = [
           {
             role: "system",
-            content: `Your name is Flower. You are a dedicated florr.io expert. Answer the user's florr.io question clearly and concisely using these verified facts:\n${matchedInfo}`
+            content: `Your name is Flower. You are an up-to-date florr.io expert. Answer the user's question directly and clearly using these verified facts:\n${matchedInfo}`
           },
           ...chatHistory.slice(-4)
         ];
 
         const output = await generator(promptMessages, {
-          max_new_tokens: 180,
+          max_new_tokens: 200,
           temperature: 0.6,
           do_sample: true
         });
