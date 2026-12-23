@@ -488,6 +488,15 @@
       });
     }
 
+    function findClonesCard(query) {
+      const q = query.toLowerCase().trim();
+      if (/\b(clones?|suggested games?)\b/i.test(q)) {
+        return `🌸 florr.io Clones & Suggested Games:\n\n• florr.io Clones:\n  - Flowr.fun\n  - rysteria.pro\n  - Zorr.pro\n  - dolob.io\n  - quave.io\n  - Hornex.pro\n\n• Other Suggested Games:\n  - arras.io\n  - Diep.io\n  - havre.io`;
+      }
+      return null;
+    }
+
+    
     function findBiomeCard(query) {
       const q = query.toLowerCase().trim();
       for (const b of BIOMES) {
@@ -579,6 +588,12 @@
       const biomeCard = findBiomeCard(text);
       if (biomeCard) {
         addMsg(biomeCard, "bot");
+        return;
+      }
+
+      const clonesCard = findClonesCard(text);
+      if (clonesCard) {
+        addMsg(clonesCard, "bot");
         return;
       }
 
