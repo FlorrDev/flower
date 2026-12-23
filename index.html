@@ -58,7 +58,7 @@
   <div class="chips">
     <button class="chip" data-q="Give me florr.io petal & crafting tips">🌸 florr.io</button>
     <button class="chip" data-q="How does flowr.fun work and what are the rarities?">✨ flowr.fun</button>
-    <button class="chip" data-q="Best arras.io tank builds and tips">🛡️ arras.io</button>
+    <button class="chip" data-q="Best arras.io tank builds and tips">🔵 arras.io</button>
     <button class="chip" data-q="Recommend fun .io games to play">🎮 More .io games</button>
   </div>
 
@@ -72,15 +72,12 @@
   </form>
 
   <script type="module">
-    import { pipeline } from "https://jsdelivr.net";
-
     const statusEl = document.getElementById("status");
     const chatEl = document.getElementById("chat");
     const form = document.getElementById("form");
     const input = document.getElementById("input");
     const sendBtn = document.getElementById("sendBtn");
 
-    // Curated knowledge base injected into AI & used for instant replies
     const GAME_DB = {
       florr: {
         keys: ["florr", "petal", "yin yang", "yinyang", "titan", "oracle", "ant hell", "unique", "super"],
@@ -111,7 +108,7 @@
         info: "Strategy & Survival .io games: Territorial.io & OpenFront.io / FrontWars (map conquest; expand early with 20-30% troop sliders, keep high troop density to deter neighbors, and save boats for weak coastlines), Generals.io (grid strategy; protect your general and capture cities every 25 turns), MooMoo.io & Sploop.io (resource gathering & base building; quickly place spikes/traps in PvP and upgrade hats), Starve.io (hardcore crafting survival; build a campfire before nightfall and craft a backpack early), and Taming.io (pet-taming survival)."
       },
       party: {
-        keys: ["skribbl", "gartic", "smash karts", "bonk", "bloxd", "krunker", "gulper", "recommend", "other", "game", "list"],
+        keys: ["skribbl", "gartic", "smash karts", "bonk", "bloxd", "gulper", "recommend", "other", "game", "list"],
         info: "Party, Racing & Sandbox .io games: Skribbl.io & Gartic.io (drawing & word-guessing party games), Smash Karts (3D kart combat arena; drift around corners and grab mystery boxes for rockets/invincibility), Bonk.io (physics sumo game; press X to make your circle heavy right on impact), and Bloxd.io (Minecraft-style browser sandbox with BedWars, Parkour, SkyWars, and Survival)."
       }
     };
@@ -137,31 +134,10 @@
       return `${GAME_DB.florr.info}\n\n${GAME_DB.flowr.info}\n\n${GAME_DB.arras.info}\n\n${GAME_DB.party.info}`;
     }
 
-    async function initAI() {
-      try {
-        generator = await pipeline(
-          "text-generation",
-          "HuggingFaceTB/SmolLM2-360M-Instruct",
-          {
-            dtype: "q4",
-            progress_callback: (info) => {
-              if (info.status === "progress" && info.progress) {
-                statusEl.textContent = `🌸 Loading Flower AI: ${Math.round(info.progress)}%`;
-              }
-            }
-          }
-        );
-        statusEl.textContent = "🌸 Flower AI is ready (Running 100% on your device)";
-      } catch (err) {
-        statusEl.textContent = "🌸 Flower is ready (Instant Knowledge Mode)";
-      }
-    }
-
     async function handleQuestion(text) {
       addMsg(text, "user");
       const relevantFacts = findMatchingGame(text);
 
-      // If the AI model is still downloading, answer immediately from the knowledge base
       if (!generator) {
         addMsg(`🌸 ${relevantFacts}`, "bot");
         return;
@@ -205,6 +181,27 @@
     document.querySelectorAll(".chip").forEach((btn) => {
       btn.addEventListener("click", () => handleQuestion(btn.dataset.q));
     });
+
+    async function initAI() {
+      try {
+        const { pipeline } = await import("https://jsdelivr.net");
+        generator = await pipeline(
+          "text-generation",
+          "HuggingFaceTB/SmolLM2-360M-Instruct",
+          {
+            dtype: "q4",
+            progress_callback: (info) => {
+              if (info.status === "progress" && info.progress) {
+                statusEl.textContent = `🌸 Loading Flower AI: ${Math.round(info.progress)}%`;
+              }
+            }
+          }
+        );
+        statusEl.textContent = "🌸 Flower AI is ready (Running 100% on your device)";
+      } catch (err) {
+        statusEl.textContent = "🌸 Flower is ready (Instant Knowledge Mode)";
+      }
+    }
 
     initAI();
   </script>
