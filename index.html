@@ -378,6 +378,90 @@
       return div;
     }
 
+    // Biomes & Subbiomes Database
+    const BIOMES = [
+      {
+        name: "Training Grounds",
+        keys: ["training grounds", "training"],
+        desc: "Starter tutorial zone where new flowers learn basic movement and combat.",
+        mobs: "Baby Ant, Ladybug, Bee, Rock",
+        portals: "Garden (Green exit portal)",
+        npcs: "None"
+      },
+      {
+        name: "Garden",
+        keys: ["garden"],
+        desc: "The central starting hub of florr.io with Common to Mythic+ zones as you move outward.",
+        mobs: "Ladybug, Shiny Ladybug, Dark Ladybug, Bee, Bumble Bee, Hornet, Centipede, Evil Centipede, Rock, Dandelion, Baby Ant, Worker Ant, Soldier Ant, Ant Hole",
+        portals: "Ant Hell (North/West Ant Holes), Desert (Bottom-Left), Ocean (Top-Right), Jungle (Bottom-Right), Sewers (Manhole portals)",
+        npcs: "None (Trader occasionally wanders near the Desert border)"
+      },
+      {
+        name: "Ant Hell",
+        keys: ["ant hell", "anthell", "fire ant hell"],
+        desc: "Underground network of chambers divided into three subbiomes: Regular Ants (top-left), Fire Ants (bottom-left), and Termites (right).",
+        mobs: "Baby/Worker/Soldier/Queen Ant, Ant Hole, Baby/Worker/Soldier/Queen Fire Ant, Fire Ant Burrow, Baby/Worker/Soldier Termite, Termite Overmind, Termite Mound",
+        portals: "Garden (Exit portals in outer chambers), Jungle (via Termite subbiome)",
+        npcs: "None"
+      },
+      {
+        name: "Desert",
+        keys: ["desert"],
+        desc: "Arid sandy biome located bottom-left of Garden, known for fast mobs, sandstorms, and coin trading.",
+        mobs: "Beetle, Scorpion, Desert Centipede, Sandstorm, Cactus, Nazar Beetle, Shiny Ladybug",
+        portals: "Garden (Top-Right), Pyramid (Subbiome entrance inside Desert)",
+        npcs: "Trader (Roams the Desert to trade petals for Coins)"
+      },
+      {
+        name: "Pyramid",
+        keys: ["pyramid"],
+        desc: "Ancient Egyptian subbiome hidden inside the Desert filled with undead and cursed mobs.",
+        mobs: "Mummy Beetle, Pharaoh Beetle, Nazar Beetle, Tomb",
+        portals: "Desert (Main exit)",
+        npcs: "None"
+      },
+      {
+        name: "Ocean",
+        keys: ["ocean"],
+        desc: "Aquatic biome located top-right of Garden featuring lightning, knockback, and healing mobs.",
+        mobs: "Jellyfish, Crab, Starfish, Shell, Leech, Sponge, Bubble, Soldier Diver Ant",
+        portals: "Garden (Bottom-Left)",
+        npcs: "Oracle (Offers guaranteed petal crafts without failure risk)"
+      },
+      {
+        name: "Jungle",
+        keys: ["jungle", "termite mound"],
+        desc: "Dense forest biome located bottom-right of Garden with toxic bugs, magic fireflies, and Termite Mounds.",
+        mobs: "Leafbug, Golden Leafbug, Jungle Ladybug, Dark Ladybug, Mantis, Wasp, Jungle Centipede, Bush, Firefly, Magic Firefly, Termite Mound & Termites",
+        portals: "Garden (Top-Left), Ant Hell (Termite chambers), Factory (Mechanical entrance)",
+        npcs: "Titan (Forges 5 Super petals into 1 Unique petal)"
+      },
+      {
+        name: "Sewers",
+        keys: ["sewers", "sewer"],
+        desc: "Dark, maze-like underground tunnels accessed via manholes in Garden.",
+        mobs: "Roach, Fly, Moth, Spider, Silverfish, Worm, Garbage",
+        portals: "Garden (Exit ladders/manholes), Factory",
+        npcs: "None"
+      },
+      {
+        name: "Factory",
+        keys: ["factory"],
+        desc: "High-tech industrial biome filled with robotic Mecha mobs and explosive barrels.",
+        mobs: "Mecha Flower, Mecha Wasp, Mecha Spider, Mecha Crab, Barrel, Digger, Assembling",
+        portals: "Jungle, Sewers",
+        npcs: "Assembler (Special crafting & assembling station for Mecha/Factory items)"
+      },
+      {
+        name: "Hel",
+        keys: ["hel"],
+        desc: "Endgame demonic realm reached by dying while holding a Dark Mark (or through special portals).",
+        mobs: "Hel Beetle, Hel Spider, Hel Centipede, Hel Wasp, Flowers (PvP enabled)",
+        portals: "Return portals back to main biomes after surviving",
+        npcs: "Gambler (High-risk gambling & rare exchanges)"
+      }
+    ];
+
     const RARITIES = [
       { name: "Common", petalMult: 1, mobHpMult: 1, mobDmgMult: 1 },
       { name: "Unusual", petalMult: 3, mobHpMult: 3.75, mobDmgMult: 3 },
@@ -402,6 +486,16 @@
         const scaled = parseFloat(num) * mult;
         return scaled >= 1000 ? Math.round(scaled).toLocaleString() : Number(scaled.toFixed(1)).toString();
       });
+    }
+
+    function findBiomeCard(query) {
+      const q = query.toLowerCase().trim();
+      for (const b of BIOMES) {
+        if (b.keys.some(k => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(q))) {
+          return `🗺️ ${b.name} Biome:\n• Overview: ${b.desc}\n• Mobs: ${b.mobs}\n• Connected Portals: ${b.portals}\n• NPCs: ${b.npcs}`;
+        }
+      }
+      return null;
     }
 
     function findMobCard(query) {
@@ -446,6 +540,9 @@
       const mobMatch = findMobCard(query);
       if (mobMatch) return mobMatch;
 
+      const biomeMatch = findBiomeCard(query);
+      if (biomeMatch) return biomeMatch;
+
       const q = query.toLowerCase();
       let best = null;
       let bestScore = 0;
@@ -462,7 +559,7 @@
       }
 
       if (best) return best;
-      return "Type any florr.io petal or mob name (like 'Mythic Stinger', 'Super Hornet', 'Glass', or 'Pharaoh Beetle') for its exact description & stats, or ask me about:\n• Talent tree, Crafting odds & Rarities\n• Inventory, Settings, Achievements & Shop\n• Biomes, Subbiomes & NPCs (Trader, Oracle, Titan, Assembler, Gambler)\n• Best farming spots, Squads, Guilds & Beginner tips";
+      return "Type any florr.io petal, mob, or biome name (like 'Garden', 'Mythic Stinger', 'Super Hornet', or 'Desert') for its exact description, mobs, portals & stats!";
     }
 
     async function handleQuestion(text) {
@@ -476,6 +573,12 @@
       const mobCard = findMobCard(text);
       if (mobCard) {
         addMsg(mobCard, "bot");
+        return;
+      }
+
+      const biomeCard = findBiomeCard(text);
+      if (biomeCard) {
+        addMsg(biomeCard, "bot");
         return;
       }
 
