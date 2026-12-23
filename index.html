@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🌸 Flower — .io Games AI</title>
+  <title>🌸 Flower — florr.io AI</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -53,21 +53,21 @@
 </head>
 <body>
   <h1>🌸 Flower</h1>
-  <div id="status">Loading Flower's AI brain (~250 MB on first visit)...</div>
+  <div id="status">Loading Flower's florr.io AI brain (~250 MB on first visit)...</div>
 
   <div class="chips">
-    <button class="chip" data-q="How do I loot Supers in florr.io?">🌸 florr.io</button>
-    <button class="chip" data-q="How does flowr.fun work and what are the rarities?">✨ flowr.fun</button>
-    <button class="chip" data-q="Best arras.io tank builds and tips">🔵 arras.io</button>
-    <button class="chip" data-q="Recommend fun .io games to play">🎮 More .io games</button>
+    <button class="chip" data-q="How do I loot Supers and Uniques?">🌸 Looting Supers</button>
+    <button class="chip" data-q="Tell me about all biomes and special NPCs">🗺️ Biomes & NPCs</button>
+    <button class="chip" data-q="What are the best petal builds for farming and Super hunting?">⚔️ Best Builds</button>
+    <button class="chip" data-q="Explain talents, crafting, and rarities">✨ Talents & Crafting</button>
   </div>
 
   <div id="chat">
-    <div class="msg bot">Hey! I'm Flower 🌸 Ask me about florr.io, flowr.fun, arras.io, or any other .io game!</div>
+    <div class="msg bot">Hey! I'm Flower 🌸 Your florr.io guide! Ask me about petals, builds, mobs, biomes, NPCs, crafting, talents, or looting Supers!</div>
   </div>
 
   <form id="form">
-    <input id="input" placeholder="Ask Flower about florr.io, flowr.fun, arras.io..." required />
+    <input id="input" placeholder="Ask Flower anything about florr.io..." required />
     <button id="sendBtn" type="submit">Send</button>
   </form>
 
@@ -80,64 +80,40 @@
 
     const TOPICS = [
       {
-        keys: ["loot super", "get super", "super mob", "super petal", "super drop", "supers", "ultra", "unique", "eternal", "square"],
-        answer: "Looting Supers, Uniques & Eternals in florr.io:\n• Global Spawn Alerts: Reaching Level 75+ lets you see server-wide Super spawn and death messages in chat.\n• Damage Threshold: To get drops from a Super mob (which has 4,374,000x a Common mob's HP!), you must deal enough damage before it dies and stay alive nearby. Use high-DPS or ranged petals (Wing, Stinger, Missile, Sawblade, Triangle, Third Eye).\n• Squad Sharing: Join a Squad (up to 4 players) before the fight—looting threshold is averaged across the squad so teammates share drops.\n• Crafting Up: Combine 5 Ultras in Craft for a shot at Super, take Supers to the Titan in Jungle for Uniques, or use the Oracle in Ocean for guaranteed crafts.\n• Ultra-Rare Mobs: Watch for Squares (0.001% spawn chance) and rare Supers like Super Shiny Ladybug or Super Square!"
+        keys: ["loot super", "get super", "super mob", "super petal", "super drop", "supers", "ultra", "unique", "eternal", "square", "shiny"],
+        answer: "Looting Supers, Uniques & Eternals in florr.io:\n• Global Alerts: Reach Level 75+ to see server-wide Super spawn and death messages in chat.\n• Damage Threshold: Super mobs have 4,374,000x a Common mob's HP! You must deal enough damage before it dies and stay alive nearby. Use high-DPS or long-range petals (Wing, Stinger, Missile, Sawblade, Triangle, Third Eye).\n• Squad Sharing: Always join a Squad (up to 4 players) before the fight—looting thresholds are averaged across your squad so teammates share drops.\n• Crafting Up: Combine 5 Ultras in Craft for a chance at Super, bring Supers to the Titan in Jungle for Uniques, or visit the Oracle in Ocean for guaranteed crafts.\n• Ultra-Rare Spawns: Watch out for Squares (0.001% spawn chance) and Super Shiny Ladybugs!"
       },
       {
         keys: ["biome", "map", "garden", "desert", "ocean", "jungle", "sewer", "ant hell", "hel", "factory", "pyramid"],
-        answer: "florr.io Biomes & Zones:\n• Garden: Starter hub with Bees, Ladybugs, Rocks, Ants, and Hornets.\n• Desert & Pyramid: Scorpions, Desert Centipedes, Beetles, Sandstorms, Mummy/Pharaoh Beetles, plus the roaming Trader NPC.\n• Ocean: Jellyfish, Crabs, Starfish, Shells, and the Oracle NPC.\n• Jungle: Leafbugs, Golden Leafbugs, Mantises, Wasps, Fireflies, Termite Mounds, and the Titan NPC.\n• Ant Hell: Divided into Ants (top-left), Fire Ants (bottom-left), and Termites (right)—great for farming Glass, Bone, Carrot, and Eggs.\n• Sewers & Factory: Maze-like Sewers with Roaches/Silverfish/Moths, plus Factory with Mecha mobs and the Assembler.\n• Hel: High-difficulty realm with Hel Beetles, Hel Spiders, Hel Centipedes, and the Gambler NPC."
+        answer: "florr.io Biomes & Zones:\n• Garden: Starter biome with Bees, Ladybugs, Rocks, Ants, Centipedes, and Hornets.\n• Desert & Pyramid: Scorpions, Desert Centipedes, Beetles, Sandstorms, Mummy/Pharaoh Beetles, plus the roaming Trader NPC.\n• Ocean: Jellyfish, Crabs, Starfish, Shells, Leeches, and the Oracle NPC.\n• Jungle: Leafbugs, Golden Leafbugs, Mantises, Wasps, Fireflies, Termite Mounds, and the Titan NPC.\n• Ant Hell: Split into Ants (top-left), Fire Ants (bottom-left), and Termites (right)—best spot to farm Glass, Bone, Carrot, and Eggs.\n• Sewers & Factory: Maze-like Sewers (Roaches, Silverfish, Moths, Spiders) and Factory (Mecha mobs + the Assembler).\n• Hel: Endgame danger zone with Hel Beetles, Hel Spiders, Hel Centipedes, and the Gambler NPC."
       },
       {
         keys: ["npc", "trader", "oracle", "titan", "assembler", "gambler", "shop", "forge"],
-        answer: "florr.io Special NPCs & Forges:\n• Trader (Desert): Roams the Desert biome (sometimes near the Garden portal) to trade petals.\n• Oracle (Ocean): Offers guaranteed petal crafts so you don't risk losing petals on failed rolls.\n• Titan (Jungle): Upgrades Super petals into Unique petals.\n• Assembler (Factory): Special crafting/assembling station for Factory/Mecha items.\n• Gambler (Hel): High-risk NPC located inside the Hel realm."
+        answer: "florr.io Special NPCs & Forges:\n• Trader (Desert): Roams the Desert biome (often near the Garden portal) to trade petals.\n• Oracle (Ocean): Offers guaranteed petal crafts so you never lose petals on a failed roll.\n• Titan (Jungle): Upgrades Super petals into Unique petals.\n• Assembler (Factory): Special crafting/assembling station for Factory and Mecha petals.\n• Gambler (Hel): High-risk NPC located inside the Hel realm."
       },
       {
-        keys: ["talent", "tp", "duplicator", "reach", "loadout", "slot", "magnetism", "reload"],
-        answer: "florr.io Talent Tree & TP Tips:\n• Loadout Slots: Unlock extra petal slots (up to 10 total slots for 45 cumulative TP) so you can run full builds.\n• Duplicator: Adds an extra copy for stacked petals (and with higher tiers, duplicates your leftmost Super/Unique petal!).\n• Reach & Antennae: Reach stacks with Third Eye for huge attack range; Antennae permanently expands vision range without needing an Antennae petal equipped.\n• Reload & Petal Health: Core stats for faster firing and keeping multihit petals alive against high-armor mobs."
+        keys: ["talent", "tp", "duplicator", "reach", "loadout", "slot", "magnetism", "reload", "level"],
+        answer: "florr.io Talent Tree & TP Tips:\n• Loadout Slots: Unlock extra petal slots (up to 10 total active slots for 45 cumulative TP).\n• Duplicator: Adds extra copies to stacked petals—and at high tiers, duplicates your leftmost Super/Unique petal!\n• Reach & Antennae: Reach stacks with Third Eye for huge attack range; Antennae permanently expands your camera FOV without needing an Antennae petal equipped.\n• Reload & Petal Health: Essential for faster firing and keeping multihit petals alive against high-armor mobs."
       },
       {
-        keys: ["squad", "guild", "command", "chat", "team", "friend"],
-        answer: "florr.io Squads & Guilds:\n• Squads (up to 4 players): Use /squad-create or /squad-invite <player> to team up. Squadmates show as pink dots on the minimap, can revive each other, and share mob loot thresholds.\n• Guilds (up to 100 players): Requires Level 25 (or Level 10 for guests). Use /guild-create, /guild-invite, and /guild <message> for cross-server guild chat and custom name tags."
+        keys: ["squad", "guild", "command", "chat", "team", "friend", "revive"],
+        answer: "florr.io Squads & Guilds:\n• Squads (up to 4 players): Type /squad-create or /squad-invite <player>. Squadmates appear as pink dots on the minimap, can revive each other, and share Super mob loot thresholds.\n• Guilds (up to 100 players): Requires Level 25 (or Level 10 for guests). Use /guild-create, /guild-invite, and /guild <message> for cross-server chat and guild tags."
       },
       {
-        keys: ["petal", "build", "yin yang", "yinyang", "antenna", "third eye", "mana", "heal", "tank", "dps"],
-        answer: "florr.io Petals & Builds:\n• Multihit & DPS: Wing, Stinger, Rock, Pearl, Sawblade, Triangle (stronger when stacked), Tomato (charges up), and Carrot (bounces off walls).\n• Healing: Rose, Dahlia, Leaf, Yucca, and Fang (lifesteal).\n• Tanking & Defense: Cactus & Soil (max HP), Sponge (spreads damage over time), Cotton (absorbs damage), Root (builds armor), Nazar Amulet (blocks 98% damage for 3 hits), and Rubber (absorbs lightning).\n• Utility: Yin-Yang (odd count reverses spin; even keeps clockwise), Third Eye (extends reach), Faster (spin speed), Bubble (dash boost), Magnet (pickup range), and Mana Orb (powers Magic petals)."
+        keys: ["build", "farm", "farming", "loadout", "setup", "combo", "best"],
+        answer: "Popular florr.io Loadouts:\n• Super Mob Hunting: High-range/DPS petals (Missile, Wing, Triangle, Sawblade, Third Eye) + Magnet + 1–2 Rose/Dahlia for emergency heals + Bubble for dodging.\n• AFK / Semi-AFK Farming: Heavy/Root/Cactus or Sponge + Leaf/Yucca/Fang lifesteal + Yin-Yang + Magnet.\n• Glass Cannon DPS: Stacked Stingers/Triangles/Wings + Faster + Yin-Yang (odd count reverses spin to hit faster) + Nazar Amulet to survive big hits."
       },
       {
-        keys: ["craft", "crafting", "rarity", "rarities"],
-        answer: "florr.io Rarities & Crafting:\n• Rarity Ladder: Common -> Unusual -> Rare -> Epic -> Legendary -> Mythic -> Ultra -> Super -> Unique -> Eternal.\n• Standard Craft: Combine 5 identical petals in the Craft tab to attempt an upgrade (failed attempts destroy 1–4 petals).\n• Safer Upgrades: Use the Oracle in Ocean for guaranteed crafts, or visit the Titan in Jungle to forge Unique petals from Supers."
+        keys: ["petal", "yin yang", "yinyang", "antenna", "third eye", "mana", "heal", "tank", "dps", "rose", "wing", "stinger", "sponge", "nazar"],
+        answer: "florr.io Petals by Role:\n• DPS & Multihit: Wing, Stinger, Rock, Pearl, Sawblade, Triangle (scales with count), Tomato (charges up), and Carrot (bounces off walls).\n• Ranged & Summons: Missile, Pollen, Peas, Grapes, and Egg (spawns friendly Ants/Beetles).\n• Healing: Rose, Dahlia, Leaf, Yucca, and Fang (lifesteal on hit).\n• Defense & Tanking: Cactus & Soil (max HP), Sponge (spreads damage over time), Cotton (absorbs damage), Root (armor), Nazar Amulet (blocks 98% damage for 3 hits), and Rubber (blocks lightning).\n• Utility: Yin-Yang (odd count reverses spin; even keeps clockwise), Third Eye (extends reach), Faster (spin speed), Bubble (dash boost), Magnet (pickup range), and Mana Orb (powers Magic petals)."
       },
       {
-        keys: ["florr"],
-        answer: "florr.io is a browser MMORPG where you play as a flower battling mobs across biomes (Garden, Desert, Ocean, Jungle, Ant Hell, Sewers, Factory, and Hel). Collect over 100 unique petals, upgrade your Talent Tree, team up in Squads or Guilds, and craft or loot rare Super and Unique petals!"
+        keys: ["craft", "crafting", "rarity", "rarities", "chance", "fail"],
+        answer: "florr.io Rarities & Crafting:\n• Rarity Ladder: Common -> Unusual -> Rare -> Epic -> Legendary -> Mythic -> Ultra -> Super -> Unique -> Eternal.\n• Standard Craft: Put 5 identical petals into the Craft tab to attempt an upgrade (failed attempts destroy 1 to 4 petals).\n• Guaranteed & Special Crafts: Visit the Oracle in Ocean for guaranteed crafts without failing, or bring Supers to the Titan in Jungle for Unique petals."
       },
       {
-        keys: ["flowr", "flowr.fun", "astral", "celestial", "ethereal", "omnipotent", "fabled", "divine"],
-        answer: "flowr.fun is a fan-made petal-combat game inspired by florr.io featuring 35+ rarities past Super—including Omega, Fabled, Divine, Supreme, Omnipotent, Astral, Celestial, Seraphic, Transcendent, Ethereal, Galactic, and Eternal. It also adds elemental petals (Fire, Lightning, Poison), custom waves/arenas, and progressive crafting odds."
-      },
-      {
-        keys: ["arras", "overlord", "penta", "dreadnought", "annihilator", "octo", "smasher", "arms race"],
-        answer: "arras.io spawns you straight at Level 45 with 42 skill points and massive tank trees (Arms Race, Growth, Maze, Dreadnoughts):\n• Hotkeys: E (Auto Fire), C (Auto Spin), R (Reset stats), M (Max a stat), V (Zoom in).\n• Top Builds: Bullet Spammer / Penta Shot (0/5/5/7/7/7/8/1/1/1), Glass Cannon (0/0/7/7/7/7/7/7/0/0), Rammer Spike/Smasher (12/12/3/12/1/2), or Drone tanks like Overlord/Factory (max Drone Speed, Health, Penetration, Damage, and Movement Speed)."
-      },
-      {
-        keys: ["diep", "pentagon", "twin", "triplet", "booster", "fighter"],
-        answer: "diep.io tips & builds:\n• Early game: Max Bullet Penetration and Bullet Damage first; avoid the center Pentagon nest until Level 15–30.\n• Classic Builds: Glass Triplet/Pentashot (0/0/0/5/7/7/7/7), Dragon Fighter/Booster (0/2/3/0/7/7/7/7), and Overlord (0/2/3/7/7/7/0/7)."
-      },
-      {
-        keys: ["krunker", "shell shockers", "voxiom", "zombsroyale", "surviv", "suroi", "ev.io", "1v1.lol", "fps"],
-        answer: "Shooter & Battle Royale .io games:\n• Krunker.io: Master slide-hopping (Jump, hold Shift/Crouch right before landing, then jump immediately) to build crazy speed.\n• Shell Shockers: Egg FPS—use Crackshot or Scrambler and peek from cover.\n• Voxiom.io / Suroi.io / ZombsRoyale.io: Voxel and 2D battle royales—stick to zone edges and carry healing + shotgun/AR.\n• ev.io & 1v1.LOL: Fast arena FPS and box-fight building duels."
-      },
-      {
-        keys: ["agar", "slither", "paper.io", "wormate", "hole.io", "deeeep", "mope", "splix"],
-        answer: "Arena & Growth .io games:\n• Agar.io: Press Space to split-kill cells under half your mass; press W to shoot viruses into big players.\n• Slither.io: Save boost for cutting directly across another snake's path, then coil around smaller snakes.\n• Paper.io 2: Make small, safe loops near your border so nobody cuts your tail.\n• Deeeep.io & Mope.io: Evolve up the food chain by eating biome-specific food and saving boosts to escape predators."
-      },
-      {
-        keys: ["territorial", "openfront", "frontwars", "moomoo", "starve", "lordz", "generals", "sploop", "taming"],
-        answer: "Strategy & Survival .io games:\n• Territorial.io & OpenFront.io / FrontWars: Expand early with 20–30% troop sliders, keep high troop density so neighbors don't attack, and send boats to weak coastlines.\n• MooMoo.io & Sploop.io: Gather wood/stone/food fast, place spikes/traps during PvP fights, and buy combat hats.\n• Starve.io & Taming.io: Build a fire before nightfall, craft a backpack early, and tame pets."
-      },
-      {
-        keys: ["skribbl", "gartic", "smash karts", "bonk", "bloxd", "recommend", "other", "game", "list"],
-        answer: "More fun .io games to try:\n• Bloxd.io: Minecraft-style browser sandbox with BedWars, Parkour, SkyWars, and Survival.\n• Smash Karts: 3D kart arena—drift corners and grab item boxes for rockets and invincibility.\n• Bonk.io: Physics sumo—hold X to make your circle heavy right on impact.\n• Skribbl.io & Gartic.io: Multiplayer drawing and word-guessing party games."
+        keys: ["mob", "mobs", "ant", "hornet", "beetle", "ladybug", "spider", "centipede", "jellyfish", "mantis", "wasp", "roach", "hel"],
+        answer: "Notable florr.io Mobs & Drops:\n• Garden: Hornets (Missile/Antennae), Ladybugs (Rose/Light), Bees (Stinger/Honey), Rock (Rock/Heavy).\n• Ant Hell: Soldier Ants (Glass/Wing), Fire Ants (Clover/Basil), Termites (Carrot/Stick).\n• Desert: Beetles (Egg/Pincer), Scorpions (Iris/Stinger), Sandstorms (Sand/Stick).\n• Ocean: Jellyfish (Lightning/Magnet), Crabs (Claw/Sand), Shells (Pearl), Starfish (Starfish).\n• Jungle: Leafbugs (Leaf), Mantises (Peas/Bur), Wasps (Missile/Antennae), Fireflies (Lightning/Mana Orb)."
       }
     ];
 
@@ -170,7 +146,7 @@
       }
 
       if (best) return best;
-      return "Ask me about any specific .io game or mechanic! For example:\n• florr.io (looting Supers, biomes, NPCs, petals, talents, squads)\n• flowr.fun (rarities, elemental petals)\n• arras.io & diep.io (Level 45 builds, hotkeys)\n• Krunker.io, Agar.io, Slither.io, Territorial.io, Bloxd.io, Smash Karts";
+      return "Ask me anything about florr.io! Try asking about:\n• Looting Supers, Uniques & Eternals\n• Biomes & Special NPCs (Trader, Oracle, Titan, Assembler, Gambler)\n• Petals & Best Builds (DPS, Healing, Tanking, Farming)\n• Crafting, Rarities, Talents, Squads & Guilds";
     }
 
     async function handleQuestion(text) {
@@ -191,7 +167,7 @@
         const promptMessages = [
           {
             role: "system",
-            content: `Your name is Flower. You are a friendly .io games expert. Answer the user's specific question directly and concisely using these verified facts:\n${matchedInfo}`
+            content: `Your name is Flower. You are a dedicated florr.io expert. Answer the user's florr.io question clearly and concisely using these verified facts:\n${matchedInfo}`
           },
           ...chatHistory.slice(-4)
         ];
@@ -241,7 +217,7 @@
         );
         statusEl.textContent = "🌸 Flower AI is ready (Running 100% on your device)";
       } catch (err) {
-        statusEl.textContent = "🌸 Flower is ready (Instant Knowledge Mode)";
+        statusEl.textContent = "🌸 Flower is ready (Instant florr.io Guide Mode)";
       }
     }
 
