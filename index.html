@@ -378,14 +378,62 @@
       return div;
     }
 
+    const RARITIES = [
+      { name: "Common", petalMult: 1, mobHpMult: 1, mobDmgMult: 1 },
+      { name: "Unusual", petalMult: 3, mobHpMult: 3.75, mobDmgMult: 3 },
+      { name: "Rare", petalMult: 9, mobHpMult: 13.5, mobDmgMult: 9 },
+      { name: "Epic", petalMult: 27, mobHpMult: 54, mobDmgMult: 27 },
+      { name: "Legendary", petalMult: 81, mobHpMult: 324, mobDmgMult: 81 },
+      { name: "Mythic", petalMult: 243, mobHpMult: 3159, mobDmgMult: 243 },
+      { name: "Ultra", petalMult: 729, mobHpMult: 145800, mobDmgMult: 729 },
+      { name: "Super", petalMult: 2187, mobHpMult: 4374000, mobDmgMult: 2187 },
+      { name: "Unique", petalMult: 6561, mobHpMult: 26244000, mobDmgMult: 6561 },
+      { name: "Eternal", petalMult: 19683, mobHpMult: 26244000, mobDmgMult: 19683 }
+    ];
+
+    function detectRarity(query) {
+      const q = query.toLowerCase();
+      return RARITIES.find(r => new RegExp(`\\b${r.name.toLowerCase()}\\b`).test(q)) || RARITIES[0];
+    }
+
+    function scaleStat(valStr, mult) {
+      if (mult === 1) return valStr;
+      return valStr.replace(/\d+(\.\d+)?/g, (num) => {
+        const scaled = parseFloat(num) * mult;
+        return scaled >= 1000 ? Math.round(scaled).toLocaleString() : Number(scaled.toFixed(1)).toString();
+      });
+    }
+
+    function findMobCard(query) {
+      if (typeof MOBS === "undefined") return null;
+      const q = query.toLowerCase().trim();
+      const rarity = detectRarity(q);
+      const sorted = [...MOBS].sort((a, b) => b.name.length - a.name.length);
+      for (const m of sorted) {
+        const mName = m.name.toLowerCase();
+        const regex = new RegExp(`\\b${mName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+        if (q === mName || regex.test(q)) {
+          const hp = scaleStat(m.hp, rarity.mobHpMult);
+          const dmg = scaleStat(m.dmg, rarity.mobDmgMult);
+          return `🐞 ${rarity.name} ${m.name} Mob Stats:\n• Description: "${m.desc}"\n• Health (${rarity.name}): ${hp}\n• Damage (${rarity.name}): ${dmg}\n• Biome: ${m.biome}\n• Drops: ${m.drops}`;
+        }
+      }
+      return null;
+    }
+
     function findPetalCard(query) {
       const q = query.toLowerCase().trim();
+      const rarity = detectRarity(q);
       const sorted = [...PETALS].sort((a, b) => b.name.length - a.name.length);
       for (const p of sorted) {
         const pName = p.name.toLowerCase();
         const regex = new RegExp(`\\b${pName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
         if (q === pName || regex.test(q)) {
-          return `🌸 ${p.name} Petal Stats:\n• Description: "${p.desc}"\n• Base Damage (Common): ${p.dmg}\n• Base Health (Common): ${p.hp}\n• Base Reload Time: ${p.reload}\n• Activation / Duration: ${p.act}\n• Notes & Drop: ${p.extra}`;
+          const dmg = scaleStat(p.dmg, rarity.petalMult);
+          const hp = pName === "stinger" || pName === "blood stinger" || pName === "fang" || pName === "bubble" || pName === "magic bubble" || pName === "crystal"
+            ? p.hp
+            : scaleStat(p.hp, rarity.petalMult);
+          return `🌸 ${rarity.name} ${p.name} Petal Stats:\n• Description: "${p.desc}"\n• Damage (${rarity.name}): ${dmg}\n• Health (${rarity.name}): ${hp}\n• Base Reload Time: ${p.reload}\n• Activation / Duration: ${p.act}\n• Notes & Drop: ${p.extra}`;
         }
       }
       return null;
@@ -394,6 +442,9 @@
     function findBestAnswer(query) {
       const petalMatch = findPetalCard(query);
       if (petalMatch) return petalMatch;
+
+      const mobMatch = findMobCard(query);
+      if (mobMatch) return mobMatch;
 
       const q = query.toLowerCase();
       let best = null;
@@ -411,10 +462,61 @@
       }
 
       if (best) return best;
-      return "Type any florr.io petal name (like 'Stinger', 'Glass', 'Ankh', 'Mimic', or 'Yggdrasil') for its exact description & stats, or ask me about:\n• Talent tree, Crafting odds & Rarities\n• Inventory, Settings, Achievements & Shop\n• Biomes, Subbiomes & NPCs (Trader, Oracle, Titan, Assembler, Gambler)\n• Mobs, Best farming spots, Squads, Guilds & Beginner tips";
+      return "Type any florr.io petal or mob name (like 'Mythic Stinger', 'Super Hornet', 'Glass', or 'Pharaoh Beetle') for its exact description & stats, or ask me about:\n• Talent tree, Crafting odds & Rarities\n• Inventory, Settings, Achievements & Shop\n• Biomes, Subbiomes & NPCs (Trader, Oracle, Titan, Assembler, Gambler)\n• Best farming spots, Squads, Guilds & Beginner tips";
     }
 
     async function handleQuestion(text) {
+      addMsg(text, "user");
+      const petalCard = findPetalCard(text);
+      if (petalCard) {
+        addMsg(petalCard, "bot");
+        return;
+      }
+
+      const mobCard = findMobCard(text);
+      if (mobCard) {
+        addMsg(mobCard, "bot");
+        return;
+      }
+
+      const matchedInfo = findBestAnswer(text);
+
+      if (!generator) {
+        addMsg(`🌸 ${matchedInfo}`, "bot");
+        return;
+      }
+
+      input.disabled = true;
+      sendBtn.disabled = true;
+      const botDiv = addMsg("Thinking... 🌸", "bot");
+
+      try {
+        chatHistory.push({ role: "user", content: text });
+        const promptMessages = [
+          {
+            role: "system",
+            content: `Your name is Flower. You are an up-to-date florr.io expert. Answer the user's question directly and clearly using these verified facts:\n${matchedInfo}`
+          },
+          ...chatHistory.slice(-4)
+        ];
+
+        const output = await generator(promptMessages, {
+          max_new_tokens: 200,
+          temperature: 0.6,
+          do_sample: true
+        });
+        const reply = output[0].generated_text.at(-1).content;
+        chatHistory.push({ role: "assistant", content: reply });
+        botDiv.textContent = reply;
+      } catch (err) {
+        botDiv.textContent = `🌸 ${matchedInfo}`;
+      }
+
+      input.disabled = false;
+      sendBtn.disabled = false;
+    }
+
+    
       addMsg(text, "user");
       const petalCard = findPetalCard(text);
 
