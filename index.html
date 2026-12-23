@@ -204,6 +204,31 @@
       { name: "Thorn", desc: "Pokes up from the ground around you to pierce enemies before sinking back down.", dmg: "18", hp: "12", reload: "2.5s", act: "Periodic ground-spike emergence", extra: "Added Dec 2026. Drops from Cactus." }
     ];
 
+        // Mob Stats Database (Common base values; HP & Damage scale by rarity)
+    const MOBS = [
+      // Garden & Training Grounds
+      { name: "Ladybug", desc: "A cute, harmless bug.", hp: "25", dmg: "5", biome: "Garden", drops: "Rose, Light" },
+      { name: "Shiny Ladybug", desc: "Shiny, cute, and mostly harmless.", hp: "35", dmg: "5", biome: "Garden", drops: "Rose, Dahlia, Yggdrasil" },
+      { name: "Dark Ladybug", desc: "Cute and harmless… if left unprovoked.", hp: "40", dmg: "10", biome: "Garden / Jungle", drops: "Yin Yang, Dahlia" },
+      { name: "Bee", desc: "It stings. Don't touch it.", hp: "15", dmg: "50", biome: "Garden", drops: "Stinger, Pollen, Honey, Wing" },
+      { name: "Bumble Bee", desc: "GOTTA RUN.", hp: "60", dmg: "40", biome: "Garden", drops: "Pollen, Honey, Corn, Wax" },
+      { name: "Hornet", desc: "These aren't quite as nice as the little bees.", hp: "62.5", dmg: "50 (fires Missiles)", biome: "Garden", drops: "Missile, Antennae, Honey, Orange" },
+      { name: "Centipede", desc: "It's just there doing its thing.", hp: "10 per segment", dmg: "10", biome: "Garden", drops: "Peas, Leaf, Corn" },
+      { name: "Evil Centipede", desc: "This one loves flowers.", hp: "10 per segment", dmg: "10", biome: "Garden", drops: "Iris, Grapes" },
+      { name: "Rock", desc: "A rock. It doesn't do much.", hp: "50", dmg: "10", biome: "Garden", drops: "Rock, Heavy, Moon Rock" },
+      { name: "Dandelion", desc: "Puffy.", hp: "30", dmg: "10", biome: "Garden", drops: "Dandelion" },
+      { name: "Square", desc: "This shape... it looks familiar...", hp: "150", dmg: "15", biome: "Any (0.001% ultra-rare)", drops: "Square" },
+
+      // Ants
+      { name: "Baby Ant", desc: "Weak and defenseless, for now.", hp: "10", dmg: "10", biome: "Garden / Ant Hell", drops: "Light, Leaf, Rice" },
+      { name: "Worker Ant", desc: "It's a bit touchy when it comes to its work.", hp: "25", dmg: "10", biome: "Garden / Ant Hell", drops: "Leaf, Corn" },
+      { name: "Soldier Ant", desc: "It's got wings and it's ready to use them.", hp: "40", dmg: "10", biome: "Garden / Ant Hell", drops: "Wing, Glass, Iris, Clover" },
+      { name: "Queen Ant", desc: "You must have done something really bad if she's chasing you.", hp: "250", dmg: "20", biome: "Ant Hell", drops: "Ant Egg, Basil" },
+      { name: "Ant Hole", desc: "Ants come out of it.", hp: "150", dmg: "10", biome: "Garden / Ant Hell", drops: "Soil, Shovel, Ant Egg" },
+      { name: "Baby Fire Ant", desc: "This ant is on fire.", hp: "15", dmg: "15", biome: "Ant Hell (Fire)", drops: "Light, Broccoli" }
+    ];
+
+
     const TOPICS = [
       {
         keys: ["talent", "tp", "duplicator", "reach", "loadout", "slot", "magnetism", "reload", "luck", "rotation", "health talent"],
