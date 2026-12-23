@@ -53,6 +53,20 @@
 </head>
 <body>
   <h1>🌸 Flower</h1>
+    <!-- Add this button right next to profileBtn inside your top bar -->
+  <button id="lbBtn" type="button" style="background:#ffffff; border:1.5px solid #7dd3fc; color:#0284c7; border-radius:999px; padding:6px 12px; font-size:13px; font-weight:600; cursor:pointer;">🏆 Top 10</button>
+
+  <!-- Paste this popup right below profileModal -->
+  <div id="lbModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.45); z-index:99; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#ffffff; border:2px solid #7dd3fc; border-radius:16px; padding:20px; max-width:340px; width:100%; box-shadow:0 12px 30px rgba(2,132,199,0.2);">
+      <h2 style="margin:0 0 10px; color:#0284c7; font-size:1.25rem;">🏆 Top 10 Florrngdle</h2>
+      <div id="lbList" style="font-size:14px; color:#1e3a5f; line-height:1.6; margin-bottom:14px;">No scores yet — log in & roll florrngdle!</div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button id="closeLbBtn" type="button" style="background:#38bdf8; color:#ffffff; border:none; border-radius:10px; padding:8px 16px; font-weight:600; cursor:pointer;">Close</button>
+      </div>
+    </div>
+  </div>
+
   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
     <button id="newChatBtn" type="button" style="background:#ffffff; border:1.5px solid #7dd3fc; color:#0284c7; border-radius:999px; padding:6px 14px; font-size:13px; font-weight:600; cursor:pointer;">✨ New Chat</button>
     <div id="status" style="margin:0; font-size:12px;">Loading Flower's florr.io AI brain...</div>
@@ -713,6 +727,16 @@
           award("Super", "Divine Trinity", "Rolled Square, Mjolnir, AND Champion's Crown in a single roll!");
         }
 
+                if (currentUser && totalPoints > 0) {
+          const users = getUsers();
+          if (!users[currentUser]) users[currentUser] = { pin: "", html: "", bestScore: 0 };
+          if (totalPoints > (users[currentUser].bestScore || 0)) {
+            users[currentUser].bestScore = totalPoints;
+            localStorage.setItem("flower_users", JSON.stringify(users));
+          }
+        }
+
+
         const achText = achievements.length > 0
           ? `\n\n🏆 Achievements Unlocked:\n${achievements.join("\n")}\n\n⭐ Total Roll Score: ${totalPoints} pts`
           : `\n\n🏆 Achievements Unlocked: None this roll — roll again!\n⭐ Total Roll Score: 0 pts`;
@@ -1004,6 +1028,29 @@
     });
 
     loadUserState();
+
+    const lbBtn = document.getElementById("lbBtn");
+    const lbModal = document.getElementById("lbModal");
+    const lbList = document.getElementById("lbList");
+    const closeLbBtn = document.getElementById("closeLbBtn");
+
+    lbBtn.addEventListener("click", () => {
+      const ranked = Object.entries(getUsers())
+        .map(([name, data]) => ({ name, best: data.bestScore || 0 }))
+        .filter(u => u.best > 0)
+        .sort((a, b) => b.best - a.best)
+        .slice(0, 10);
+
+      const medals = ["🥇", "🥈", "🥉"];
+      lbList.innerHTML = ranked.length
+        ? ranked.map((u, i) => `<div>${medals[i] || `${i + 1}.`} <strong>${u.name}</strong> — ${u.best} pts</div>`).join("")
+        : "No scores yet — log in & roll florrngdle!";
+      lbModal.style.display = "flex";
+    });
+
+    closeLbBtn.addEventListener("click", () => {
+      lbModal.style.display = "none";
+    });
 
     
     initAI();
