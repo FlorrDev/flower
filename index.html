@@ -488,6 +488,17 @@
       });
     }
 
+        function findFlorrngdleCard(query) {
+      const q = query.toLowerCase().trim();
+      if (/\bflorrngdle\b/i.test(q)) {
+        const shuffled = [...PETALS].sort(() => Math.random() - 0.5);
+        const rolled = shuffled.slice(0, 10).map((p, i) => `${i + 1}. ${p.name}`);
+        return `🎲 Florrngdle Random 10-Petal Loadout:\n\n${rolled.join("\n")}\n\nGood luck surviving with this build! 🌸`;
+      }
+      return null;
+    }
+
+
     function findClonesCard(query) {
       const q = query.toLowerCase().trim();
       if (/\b(clones?|suggested games?)\b/i.test(q)) {
@@ -594,6 +605,12 @@
       const clonesCard = findClonesCard(text);
       if (clonesCard) {
         addMsg(clonesCard, "bot");
+        return;
+      }
+
+      const florrngdleCard = findFlorrngdleCard(text);
+      if (florrngdleCard) {
+        addMsg(florrngdleCard, "bot");
         return;
       }
 
