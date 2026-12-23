@@ -56,7 +56,7 @@
   <div id="status">Loading Flower's AI brain (~250 MB on first visit)...</div>
 
   <div class="chips">
-    <button class="chip" data-q="Give me florr.io petal & crafting tips">🌸 florr.io</button>
+    <button class="chip" data-q="How do I loot Supers in florr.io?">🌸 florr.io</button>
     <button class="chip" data-q="How does flowr.fun work and what are the rarities?">✨ flowr.fun</button>
     <button class="chip" data-q="Best arras.io tank builds and tips">🔵 arras.io</button>
     <button class="chip" data-q="Recommend fun .io games to play">🎮 More .io games</button>
@@ -78,42 +78,56 @@
     const input = document.getElementById("input");
     const sendBtn = document.getElementById("sendBtn");
 
-    const GAME_DB = {
-      florr: {
-        keys: ["florr", "petal", "yin yang", "yinyang", "titan", "oracle", "ant hell", "unique", "super"],
-        info: "florr.io: A petal-combat & looting game where you fight mobs across biomes (Garden, Desert, Ocean, Jungle, Ant Hell, Factory). Craft 5 of the same petal to try upgrading rarity (Common -> Unusual -> Rare -> Epic -> Legendary -> Mythic -> Ultra -> Super -> Unique via Titan in Jungle, or guaranteed crafts via Oracle in Ocean). Key petals: Wing, Rose/Dahlia for healing, Yin-Yang (odd count reverses petal spin, even keeps clockwise), Third Eye (extends reach), Antennae (increases FOV), Fang (lifesteal), and Mana Orb (unlocks Magic petals). Tip: Start in Training Grounds for Unusual Stingers & Roses, then farm Soldier Ants in Ant Hell for Glass."
+    // Topic-specific entries so Flower gives exact answers instead of repeating one paragraph
+    const TOPICS = [
+      {
+        keys: ["loot super", "get super", "super mob", "super petal", "super drop", "supers", "ultra", "unique"],
+        answer: "In florr.io, here is how to get Supers & Uniques:\n• Hunting Super Mobs: Super mobs announce a global spawn message across the server! You must deal enough damage (around 1% of its massive HP) before it dies to qualify for loot—use high-DPS or long-range petals (like Wing, Stinger, Missile, or Third Eye) and stay alive near the group.\n• Crafting Supers: Combine 5 Ultra petals of the same type in the Craft tab (very low base chance, so save up stacks of Ultras first!).\n• Guaranteed Crafts & Uniques: Visit the Oracle in the Ocean biome for guaranteed crafts (for a steep price), or bring Super petals to the Titan in the Jungle to craft Unique petals."
       },
-      flowr: {
+      {
+        keys: ["craft", "crafting", "oracle", "titan", "rarity", "rarities"],
+        answer: "florr.io Crafting & Rarities:\n• Rarity order: Common -> Unusual -> Rare -> Epic -> Legendary -> Mythic -> Ultra -> Super -> Unique.\n• Standard Crafting: Put 5 identical petals into the Craft menu to roll for the next tier up (if it fails, you lose 1 to 4 petals).\n• Special NPCs: The Oracle (Ocean) lets you do guaranteed crafts without failing, while the Titan (Jungle) upgrades Super petals into Unique petals."
+      },
+      {
+        keys: ["petal", "build", "yin yang", "yinyang", "antenna", "third eye", "mana", "biome", "ant hell"],
+        answer: "florr.io Petals & Biomes:\n• Essential Petals: Rose/Dahlia (healing), Wing/Stinger/Missile (DPS), Yin-Yang (odd count reverses spin direction; even count keeps clockwise), Third Eye (extends petal reach), Antennae (widens camera FOV), Fang (lifesteal), and Mana Orb (powers Magic petals).\n• Progression: Farm Training Grounds early for Unusual Stingers & Roses -> move to Ant Hell to farm Soldier Ants for Glass -> farm Desert/Ocean/Jungle/Factory for Mythic and Ultra drops."
+      },
+      {
+        keys: ["florr"],
+        answer: "florr.io is a petal-combat and looting game across biomes like Garden, Desert, Ocean, Jungle, Ant Hell, and Factory. Fight mobs to collect petals, combine 5 matching petals to craft higher rarities (up to Super and Unique), and hunt global Super mob spawns with other players!"
+      },
+      {
         keys: ["flowr", "flowr.fun", "astral", "celestial", "ethereal", "omnipotent", "fabled", "divine"],
-        info: "flowr.fun: A fan-made/expanded petal-combat game inspired by florr.io with 35+ petal rarities extending far past Super—including Omega, Fabled, Divine, Supreme, Omnipotent, Astral, Celestial, Seraphic, Transcendent, Ethereal, Galactic, and Eternal. Features elemental petals (Fire, Lightning, Poison), custom biomes, waves/arenas, and progressive crafting chances (e.g., Common->Unusual 30%, Mythic->Ultra 2%, Ultra->Super 1%)."
+        answer: "flowr.fun is a fan-made petal-combat game inspired by florr.io featuring 35+ rarities past Super—including Omega, Fabled, Divine, Supreme, Omnipotent, Astral, Celestial, Seraphic, Transcendent, Ethereal, Galactic, and Eternal. It also adds elemental petals (Fire, Lightning, Poison), custom waves/arenas, and progressive crafting odds."
       },
-      arras: {
-        keys: ["arras", "tank", "overlord", "penta", "dreadnought", "annihilator", "octo", "smasher", "arms race"],
-        info: "arras.io: A fast-paced sequel/evolution of Diep.io where you spawn at Level 45 immediately with 42 skill points and huge tank trees (including Arms Race, Growth, Maze, and Dreadnoughts). Key hotkeys: E (Auto Fire), C (Auto Spin), R (Reset stats), M (Max stat), V (Zoom in). Popular builds: Glass Cannon / Bullet Spammer (0/0/7/7/7/7/7/7/0/0 or Penta Shot 0/5/5/7/7/7/8/1/1/1), Rammer Smasher/Spike (12/12/3/12/1/2), and Drone classes like Overlord or Factory (prioritize Drone Speed, Health, Penetration, Damage, and Movement Speed)."
+      {
+        keys: ["arras", "overlord", "penta", "dreadnought", "annihilator", "octo", "smasher", "arms race"],
+        answer: "arras.io spawns you straight at Level 45 with 42 skill points and massive tank trees (Arms Race, Growth, Maze, Dreadnoughts):\n• Hotkeys: E (Auto Fire), C (Auto Spin), R (Reset stats), M (Max a stat), V (Zoom in).\n• Top Builds: Bullet Spammer / Penta Shot (0/5/5/7/7/7/8/1/1/1), Glass Cannon (0/0/7/7/7/7/7/7/0/0), Rammer Spike/Smasher (12/12/3/12/1/2), or Drone tanks like Overlord/Factory (max Drone Speed, Health, Penetration, Damage, and Movement Speed)."
       },
-      diep: {
-        keys: ["diep", "diep.io", "pentagon", "twin", "triplet", "booster", "fighter"],
-        info: "diep.io: Classic tank upgrade arena where you farm shapes to reach Level 45. Max Bullet Penetration and Bullet Damage first; avoid the center Pentagon nest until Level 15-30. Popular builds: Glass Cannon Triplet/Pentashot (0/0/0/5/7/7/7/7), Dragon Fighter/Booster (0/2/3/0/7/7/7/7), and Overlord (0/2/3/7/7/7/0/7)."
+      {
+        keys: ["diep", "pentagon", "twin", "triplet", "booster", "fighter"],
+        answer: "diep.io tips & builds:\n• Early game: Max Bullet Penetration and Bullet Damage first; avoid the center Pentagon nest until Level 15–30.\n• Classic Builds: Glass Triplet/Pentashot (0/0/0/5/7/7/7/7), Dragon Fighter/Booster (0/2/3/0/7/7/7/7), and Overlord (0/2/3/7/7/7/0/7)."
       },
-      shooters: {
+      {
         keys: ["krunker", "shell shockers", "voxiom", "zombsroyale", "surviv", "suroi", "ev.io", "1v1.lol", "fps"],
-        info: "Shooter & Battle Royale .io games: Krunker.io (3D pixel FPS; master slide-hopping with Jump + Shift/Crouch right before landing), Shell Shockers (egg FPS; use Crackshot or Scrambler and stay near cover), Voxiom.io (voxel battle royale & capture the gems with crafting), Suroi.io / ZombsRoyale.io (2D top-down battle royale; hug edges and carry healing + shotgun/AR), ev.io (sci-fi halo-style browser FPS with double-jump & teleport), and 1v1.LOL (fast building & box-fight duels)."
+        answer: "Shooter & Battle Royale .io games:\n• Krunker.io: Master slide-hopping (Jump, hold Shift/Crouch right before landing, then jump immediately) to build crazy speed.\n• Shell Shockers: Egg FPS—use Crackshot or Scrambler and peek from cover.\n• Voxiom.io / Suroi.io / ZombsRoyale.io: Voxel and 2D battle royales—stick to zone edges and carry healing + shotgun/AR.\n• ev.io & 1v1.LOL: Fast arena FPS and box-fight building duels."
       },
-      arena: {
-        keys: ["agar", "slither", "paper.io", "wormate", "hole.io", "deeeep", "mope", "splix", "wings.io"],
-        info: "Arena & Growth .io games: Agar.io (cell growth; press Space to split-kill cells less than half your mass and W to shoot viruses), Slither.io (snake arena; save boost to cut off heads and coil around smaller snakes), Paper.io 2 (territory capture; make small loops near your border so nobody cuts your tail), Deeeep.io (ocean evolution chain; eat biome-specific food and use boosts to escape predators), and Mope.io (food-chain animal evolution; stay in water/mud spots matching your animal tier)."
+      {
+        keys: ["agar", "slither", "paper.io", "wormate", "hole.io", "deeeep", "mope", "splix"],
+        answer: "Arena & Growth .io games:\n• Agar.io: Press Space to split-kill cells under half your mass; press W to shoot viruses into big players.\n• Slither.io: Save boost for cutting directly across another snake's path, then coil around smaller snakes.\n• Paper.io 2: Make small, safe loops near your border so nobody cuts your tail.\n• Deeeep.io & Mope.io: Evolve up the food chain by eating biome-specific food and saving boosts to escape predators."
       },
-      strategy: {
+      {
         keys: ["territorial", "openfront", "frontwars", "moomoo", "starve", "lordz", "generals", "sploop", "taming"],
-        info: "Strategy & Survival .io games: Territorial.io & OpenFront.io / FrontWars (map conquest; expand early with 20-30% troop sliders, keep high troop density to deter neighbors, and save boats for weak coastlines), Generals.io (grid strategy; protect your general and capture cities every 25 turns), MooMoo.io & Sploop.io (resource gathering & base building; quickly place spikes/traps in PvP and upgrade hats), Starve.io (hardcore crafting survival; build a campfire before nightfall and craft a backpack early), and Taming.io (pet-taming survival)."
+        answer: "Strategy & Survival .io games:\n• Territorial.io & OpenFront.io / FrontWars: Expand early with 20–30% troop sliders, keep high troop density so neighbors don't attack, and send boats to weak coastlines.\n• MooMoo.io & Sploop.io: Gather wood/stone/food fast, place spikes/traps during PvP fights, and buy combat hats.\n• Starve.io & Taming.io: Build a fire before nightfall, craft a backpack early, and tame pets."
       },
-      party: {
-        keys: ["skribbl", "gartic", "smash karts", "bonk", "bloxd", "gulper", "recommend", "other", "game", "list"],
-        info: "Party, Racing & Sandbox .io games: Skribbl.io & Gartic.io (drawing & word-guessing party games), Smash Karts (3D kart combat arena; drift around corners and grab mystery boxes for rockets/invincibility), Bonk.io (physics sumo game; press X to make your circle heavy right on impact), and Bloxd.io (Minecraft-style browser sandbox with BedWars, Parkour, SkyWars, and Survival)."
+      {
+        keys: ["skribbl", "gartic", "smash karts", "bonk", "bloxd", "recommend", "other", "game", "list"],
+        answer: "More fun .io games to try:\n• Bloxd.io: Minecraft-style browser sandbox with BedWars, Parkour, SkyWars, and Survival.\n• Smash Karts: 3D kart arena—drift corners and grab item boxes for rockets and invincibility.\n• Bonk.io: Physics sumo—hold X to make your circle heavy right on impact.\n• Skribbl.io & Gartic.io: Multiplayer drawing and word-guessing party games."
       }
-    };
+    ];
 
     let generator = null;
+    const chatHistory = [];
 
     function addMsg(text, sender) {
       const div = document.createElement("div");
@@ -124,22 +138,34 @@
       return div;
     }
 
-    function findMatchingGame(query) {
+    function findBestAnswer(query) {
       const q = query.toLowerCase();
-      const matches = [];
-      for (const entry of Object.values(GAME_DB)) {
-        if (entry.keys.some((k) => q.includes(k))) matches.push(entry.info);
+      // Score topics by how many keywords match so specific questions win over generic game names
+      let best = null;
+      let bestScore = 0;
+
+      for (const topic of TOPICS) {
+        let score = 0;
+        for (const k of topic.keys) {
+          if (q.includes(k)) score += k.length;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          best = topic.answer;
+        }
       }
-      if (matches.length > 0) return matches.join("\n\n");
-      return `${GAME_DB.florr.info}\n\n${GAME_DB.flowr.info}\n\n${GAME_DB.arras.info}\n\n${GAME_DB.party.info}`;
+
+      if (best) return best;
+      return "Ask me about any specific .io game or mechanic! For example:\n• florr.io (looting Supers, crafting, petals, biomes)\n• flowr.fun (rarities, elemental petals)\n• arras.io & diep.io (Level 45 builds, hotkeys)\n• Krunker.io, Agar.io, Slither.io, Territorial.io, Bloxd.io, Smash Karts";
     }
 
     async function handleQuestion(text) {
       addMsg(text, "user");
-      const relevantFacts = findMatchingGame(text);
+      const matchedInfo = findBestAnswer(text);
 
+      // If AI is still loading or unsupported on this browser, give the targeted answer immediately
       if (!generator) {
-        addMsg(`🌸 ${relevantFacts}`, "bot");
+        addMsg(`🌸 ${matchedInfo}`, "bot");
         return;
       }
 
@@ -148,12 +174,13 @@
       const botDiv = addMsg("Thinking... 🌸", "bot");
 
       try {
+        chatHistory.push({ role: "user", content: text });
         const promptMessages = [
           {
             role: "system",
-            content: `Your name is Flower. You are a friendly .io games expert. Answer clearly and concisely using these verified game facts:\n${relevantFacts}`
+            content: `Your name is Flower. You are a friendly .io games expert. Answer the user's specific question directly and concisely using these verified facts:\n${matchedInfo}`
           },
-          { role: "user", content: text }
+          ...chatHistory.slice(-4)
         ];
 
         const output = await generator(promptMessages, {
@@ -161,9 +188,11 @@
           temperature: 0.6,
           do_sample: true
         });
-        botDiv.textContent = output[0].generated_text.at(-1).content;
+        const reply = output[0].generated_text.at(-1).content;
+        chatHistory.push({ role: "assistant", content: reply });
+        botDiv.textContent = reply;
       } catch (err) {
-        botDiv.textContent = `🌸 ${relevantFacts}`;
+        botDiv.textContent = `🌸 ${matchedInfo}`;
       }
 
       input.disabled = false;
