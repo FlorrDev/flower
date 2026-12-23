@@ -755,6 +755,51 @@
       return null;
     }
 
+        // NPCs (Special Entities) Database
+    const NPCS = [
+      {
+        name: "Trader",
+        keys: ["trader"],
+        location: "Desert (roams around the biome, occasionally near the Garden portal)",
+        use: "Trades your petals for Coins of matching rarity, or exchanges Coins for petals."
+      },
+      {
+        name: "Oracle",
+        keys: ["oracle"],
+        location: "Ocean (hidden shrine/area inside the Ocean biome)",
+        use: "Performs guaranteed petal crafts (including Magic petals and high-tier upgrades) without any risk of failing or losing petals."
+      },
+      {
+        name: "Titan",
+        keys: ["titan"],
+        location: "Jungle (deep inside the Jungle biome)",
+        use: "Forges 5 Super petals into 1 Unique petal, and crafts Unique-exclusive gear like Mjolnir (using Fragments)."
+      },
+      {
+        name: "Assembler",
+        keys: ["assembler"],
+        location: "Factory (inside the industrial Factory biome)",
+        use: "Special crafting and assembling station used to build Mecha/Factory petals (such as Sawblade, Mecha Missile, Mecha Antennae, Laser, and Moon Rock) from Fragments and components."
+      },
+      {
+        name: "Crystal",
+        keys: ["crystal npc", "crystal room", "crystal"],
+        location: "Crystal Room (secret chamber accessed through special portals)",
+        use: "High-tier NPC interaction for exchanging rare Crystal petals and unlocking endgame upgrades."
+      }
+      
+    ];
+
+    function findNpcCard(query) {
+      const q = query.toLowerCase().trim();
+      for (const n of NPCS) {
+        if (n.keys.some(k => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(q))) {
+          return `🌸 ${n.name} NPC:\n• Where to Find: ${n.location}\n• What It's Used For: ${n.use}`;
+        }
+      }
+      return null;
+    }
+
     
     function findBiomeCard(query) {
       const q = query.toLowerCase().trim();
@@ -847,6 +892,12 @@
       const biomeCard = findBiomeCard(text);
       if (biomeCard) {
         addMsg(biomeCard, "bot");
+        return;
+      }
+
+      const npcCard = findNpcCard(text);
+      if (npcCard) {
+        addMsg(npcCard, "bot");
         return;
       }
 
