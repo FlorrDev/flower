@@ -9,26 +9,34 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
       color: #1e3a5f;
-      max-width: 700px;
+      max-width: 720px;
       margin: 20px auto;
       padding: 0 16px;
       min-height: 92vh;
     }
-    h1 { color: #0284c7; text-align: center; margin-bottom: 5px; font-size: 2rem; }
-    #status { text-align: center; font-size: 14px; color: #0369a1; margin-bottom: 15px; }
+    h1 { color: #0284c7; text-align: center; margin-bottom: 4px; font-size: 2rem; }
+    #status { text-align: center; font-size: 13px; color: #0369a1; margin-bottom: 12px; }
+    .chips {
+      display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px;
+    }
+    .chip {
+      background: #ffffff; border: 1.5px solid #7dd3fc; color: #0284c7;
+      border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .chip:hover { background: #e0f2fe; }
     #chat {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       border: 2px solid #7dd3fc;
       border-radius: 16px;
       padding: 16px;
-      height: 55vh;
+      height: 52vh;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 12px;
       box-shadow: 0 8px 24px rgba(14, 165, 233, 0.12);
     }
-    .msg { padding: 10px 14px; border-radius: 12px; max-width: 82%; line-height: 1.45; white-space: pre-wrap; }
+    .msg { padding: 10px 14px; border-radius: 12px; max-width: 84%; line-height: 1.45; white-space: pre-wrap; }
     .user { background: #7dd3fc; color: #0c4a6e; align-self: flex-end; font-weight: 500; }
     .bot { background: #f0f9ff; color: #1e3a5f; border: 1px solid #bae6fd; align-self: flex-start; }
     form { display: flex; gap: 8px; margin-top: 12px; }
@@ -36,7 +44,7 @@
       flex: 1; padding: 12px 14px; border-radius: 12px; border: 2px solid #7dd3fc;
       background: #ffffff; color: #1e3a5f; font-size: 16px; outline: none;
     }
-    button {
+    button[type="submit"] {
       padding: 12px 18px; border-radius: 12px; border: none; background: #38bdf8;
       color: #ffffff; font-weight: bold; font-size: 15px; cursor: pointer;
     }
@@ -45,12 +53,21 @@
 </head>
 <body>
   <h1>🌸 Flower</h1>
-  <div id="status">Loading Flower's mobile AI (~250 MB on first visit)...</div>
-  <div id="chat">
-    <div class="msg bot">Hey! I'm Flower 🌸 Ask me for tips, builds, or game picks for any .io game!</div>
+  <div id="status">Loading Flower's AI brain (~250 MB on first visit)...</div>
+
+  <div class="chips">
+    <button class="chip" data-q="Give me florr.io petal & crafting tips">🌸 florr.io</button>
+    <button class="chip" data-q="How does flowr.fun work and what are the rarities?">✨ flowr.fun</button>
+    <button class="chip" data-q="Best arras.io tank builds and tips">🛡️ arras.io</button>
+    <button class="chip" data-q="Recommend fun .io games to play">🎮 More .io games</button>
   </div>
+
+  <div id="chat">
+    <div class="msg bot">Hey! I'm Flower 🌸 Ask me about florr.io, flowr.fun, arras.io, or any other .io game!</div>
+  </div>
+
   <form id="form">
-    <input id="input" placeholder="Ask Flower about Diep.io, Krunker, Agar.io..." required />
+    <input id="input" placeholder="Ask Flower about florr.io, flowr.fun, arras.io..." required />
     <button id="sendBtn" type="submit">Send</button>
   </form>
 
@@ -63,13 +80,43 @@
     const input = document.getElementById("input");
     const sendBtn = document.getElementById("sendBtn");
 
-    let generator = null;
-    const messages = [
-      {
-        role: "system",
-        content: "Your name is Flower. You are a friendly, helpful AI expert on .io browser games (Agar.io, Slither.io, Diep.io, Krunker.io, MooMoo.io, Territorial.io, Bloxd.io, Smash Karts). Keep answers short, helpful, and gamer-friendly."
+    // Curated knowledge base injected into AI & used for instant replies
+    const GAME_DB = {
+      florr: {
+        keys: ["florr", "petal", "yin yang", "yinyang", "titan", "oracle", "ant hell", "unique", "super"],
+        info: "florr.io: A petal-combat & looting game where you fight mobs across biomes (Garden, Desert, Ocean, Jungle, Ant Hell, Factory). Craft 5 of the same petal to try upgrading rarity (Common -> Unusual -> Rare -> Epic -> Legendary -> Mythic -> Ultra -> Super -> Unique via Titan in Jungle, or guaranteed crafts via Oracle in Ocean). Key petals: Wing, Rose/Dahlia for healing, Yin-Yang (odd count reverses petal spin, even keeps clockwise), Third Eye (extends reach), Antennae (increases FOV), Fang (lifesteal), and Mana Orb (unlocks Magic petals). Tip: Start in Training Grounds for Unusual Stingers & Roses, then farm Soldier Ants in Ant Hell for Glass."
+      },
+      flowr: {
+        keys: ["flowr", "flowr.fun", "astral", "celestial", "ethereal", "omnipotent", "fabled", "divine"],
+        info: "flowr.fun: A fan-made/expanded petal-combat game inspired by florr.io with 35+ petal rarities extending far past Super—including Omega, Fabled, Divine, Supreme, Omnipotent, Astral, Celestial, Seraphic, Transcendent, Ethereal, Galactic, and Eternal. Features elemental petals (Fire, Lightning, Poison), custom biomes, waves/arenas, and progressive crafting chances (e.g., Common->Unusual 30%, Mythic->Ultra 2%, Ultra->Super 1%)."
+      },
+      arras: {
+        keys: ["arras", "tank", "overlord", "penta", "dreadnought", "annihilator", "octo", "smasher", "arms race"],
+        info: "arras.io: A fast-paced sequel/evolution of Diep.io where you spawn at Level 45 immediately with 42 skill points and huge tank trees (including Arms Race, Growth, Maze, and Dreadnoughts). Key hotkeys: E (Auto Fire), C (Auto Spin), R (Reset stats), M (Max stat), V (Zoom in). Popular builds: Glass Cannon / Bullet Spammer (0/0/7/7/7/7/7/7/0/0 or Penta Shot 0/5/5/7/7/7/8/1/1/1), Rammer Smasher/Spike (12/12/3/12/1/2), and Drone classes like Overlord or Factory (prioritize Drone Speed, Health, Penetration, Damage, and Movement Speed)."
+      },
+      diep: {
+        keys: ["diep", "diep.io", "pentagon", "twin", "triplet", "booster", "fighter"],
+        info: "diep.io: Classic tank upgrade arena where you farm shapes to reach Level 45. Max Bullet Penetration and Bullet Damage first; avoid the center Pentagon nest until Level 15-30. Popular builds: Glass Cannon Triplet/Pentashot (0/0/0/5/7/7/7/7), Dragon Fighter/Booster (0/2/3/0/7/7/7/7), and Overlord (0/2/3/7/7/7/0/7)."
+      },
+      shooters: {
+        keys: ["krunker", "shell shockers", "voxiom", "zombsroyale", "surviv", "suroi", "ev.io", "1v1.lol", "fps"],
+        info: "Shooter & Battle Royale .io games: Krunker.io (3D pixel FPS; master slide-hopping with Jump + Shift/Crouch right before landing), Shell Shockers (egg FPS; use Crackshot or Scrambler and stay near cover), Voxiom.io (voxel battle royale & capture the gems with crafting), Suroi.io / ZombsRoyale.io (2D top-down battle royale; hug edges and carry healing + shotgun/AR), ev.io (sci-fi halo-style browser FPS with double-jump & teleport), and 1v1.LOL (fast building & box-fight duels)."
+      },
+      arena: {
+        keys: ["agar", "slither", "paper.io", "wormate", "hole.io", "deeeep", "mope", "splix", "wings.io"],
+        info: "Arena & Growth .io games: Agar.io (cell growth; press Space to split-kill cells less than half your mass and W to shoot viruses), Slither.io (snake arena; save boost to cut off heads and coil around smaller snakes), Paper.io 2 (territory capture; make small loops near your border so nobody cuts your tail), Deeeep.io (ocean evolution chain; eat biome-specific food and use boosts to escape predators), and Mope.io (food-chain animal evolution; stay in water/mud spots matching your animal tier)."
+      },
+      strategy: {
+        keys: ["territorial", "openfront", "frontwars", "moomoo", "starve", "lordz", "generals", "sploop", "taming"],
+        info: "Strategy & Survival .io games: Territorial.io & OpenFront.io / FrontWars (map conquest; expand early with 20-30% troop sliders, keep high troop density to deter neighbors, and save boats for weak coastlines), Generals.io (grid strategy; protect your general and capture cities every 25 turns), MooMoo.io & Sploop.io (resource gathering & base building; quickly place spikes/traps in PvP and upgrade hats), Starve.io (hardcore crafting survival; build a campfire before nightfall and craft a backpack early), and Taming.io (pet-taming survival)."
+      },
+      party: {
+        keys: ["skribbl", "gartic", "smash karts", "bonk", "bloxd", "krunker", "gulper", "recommend", "other", "game", "list"],
+        info: "Party, Racing & Sandbox .io games: Skribbl.io & Gartic.io (drawing & word-guessing party games), Smash Karts (3D kart combat arena; drift around corners and grab mystery boxes for rockets/invincibility), Bonk.io (physics sumo game; press X to make your circle heavy right on impact), and Bloxd.io (Minecraft-style browser sandbox with BedWars, Parkour, SkyWars, and Survival)."
       }
-    ];
+    };
+
+    let generator = null;
 
     function addMsg(text, sender) {
       const div = document.createElement("div");
@@ -78,6 +125,16 @@
       chatEl.appendChild(div);
       chatEl.scrollTop = chatEl.scrollHeight;
       return div;
+    }
+
+    function findMatchingGame(query) {
+      const q = query.toLowerCase();
+      const matches = [];
+      for (const entry of Object.values(GAME_DB)) {
+        if (entry.keys.some((k) => q.includes(k))) matches.push(entry.info);
+      }
+      if (matches.length > 0) return matches.join("\n\n");
+      return `${GAME_DB.florr.info}\n\n${GAME_DB.flowr.info}\n\n${GAME_DB.arras.info}\n\n${GAME_DB.party.info}`;
     }
 
     async function initAI() {
@@ -89,51 +146,64 @@
             dtype: "q4",
             progress_callback: (info) => {
               if (info.status === "progress" && info.progress) {
-                statusEl.textContent = `🌸 Loading Flower: ${Math.round(info.progress)}%`;
+                statusEl.textContent = `🌸 Loading Flower AI: ${Math.round(info.progress)}%`;
               }
             }
           }
         );
-        statusEl.textContent = "🌸 Flower is ready (Running 100% on your iPad)";
+        statusEl.textContent = "🌸 Flower AI is ready (Running 100% on your device)";
       } catch (err) {
-        statusEl.textContent = "⚠️ Could not load AI on this browser: " + err.message;
+        statusEl.textContent = "🌸 Flower is ready (Instant Knowledge Mode)";
       }
     }
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = input.value.trim();
-      if (!text) return;
-
+    async function handleQuestion(text) {
       addMsg(text, "user");
-      input.value = "";
+      const relevantFacts = findMatchingGame(text);
 
+      // If the AI model is still downloading, answer immediately from the knowledge base
       if (!generator) {
-        addMsg("🌸 Hold on a moment—I'm still finishing my download!", "bot");
+        addMsg(`🌸 ${relevantFacts}`, "bot");
         return;
       }
 
-      messages.push({ role: "user", content: text });
       input.disabled = true;
       sendBtn.disabled = true;
-
       const botDiv = addMsg("Thinking... 🌸", "bot");
 
       try {
-        const output = await generator(messages, {
+        const promptMessages = [
+          {
+            role: "system",
+            content: `Your name is Flower. You are a friendly .io games expert. Answer clearly and concisely using these verified game facts:\n${relevantFacts}`
+          },
+          { role: "user", content: text }
+        ];
+
+        const output = await generator(promptMessages, {
           max_new_tokens: 180,
-          temperature: 0.7,
+          temperature: 0.6,
           do_sample: true
         });
-        const reply = output[0].generated_text.at(-1).content;
-        botDiv.textContent = reply;
-        messages.push({ role: "assistant", content: reply });
+        botDiv.textContent = output[0].generated_text.at(-1).content;
       } catch (err) {
-        botDiv.textContent = "🌸 Oops, something went wrong generating that reply. Try asking a shorter question!";
+        botDiv.textContent = `🌸 ${relevantFacts}`;
       }
 
       input.disabled = false;
       sendBtn.disabled = false;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      handleQuestion(text);
+    });
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => handleQuestion(btn.dataset.q));
     });
 
     initAI();
