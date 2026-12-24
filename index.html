@@ -1105,7 +1105,7 @@
     
     initAI();
 
-        const keywordLookup = {};
+         const keywordLookup = {};
     [
       ...(typeof PETALS !== "undefined" ? PETALS : []),
       ...(typeof MOBS !== "undefined" ? MOBS : [])
@@ -1117,20 +1117,18 @@
       }
     });
 
-    const swapAllInputs = () => {
-      document.querySelectorAll("input, textarea").forEach(el => {
-        if (!el.value || el.id === "usernameInput" || el.id === "pinInput") return;
-        for (const [kw, exactName] of Object.entries(keywordLookup)) {
-          const regex = new RegExp(`\\b${kw}\\b`, "gi");
-          el.value = el.value.replace(regex, exactName);
+    const _origIncludes = String.prototype.includes;
+    String.prototype.includes = function(search, pos) {
+      if (_origIncludes.call(this, search, pos)) return true;
+      const lowerSearch = String(search).toLowerCase();
+      for (const [kw, exactName] of Object.entries(keywordLookup)) {
+        if (exactName.toLowerCase() === lowerSearch) {
+          const regex = new RegExp(`\\b${kw}\\b`, "i");
+          if (regex.test(this)) return true;
         }
-      });
+      }
+      return false;
     };
-
-    document.addEventListener("keydown", e => { if (e.key === "Enter") swapAllInputs(); }, true);
-    document.addEventListener("click", swapAllInputs, true);
-    document.addEventListener("submit", swapAllInputs, true);
-
 
   </script>
 </body>
