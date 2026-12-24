@@ -1105,7 +1105,7 @@
     
     initAI();
 
-          const keywordLookup = {};
+             const keywordLookup = {};
     [
       ...(typeof PETALS !== "undefined" ? PETALS : []),
       ...(typeof MOBS !== "undefined" ? MOBS : [])
@@ -1116,26 +1116,6 @@
         });
       }
     });
-
-    if (typeof PETALS !== "undefined") {
-      [...PETALS].forEach(p => {
-        if (p && Array.isArray(p.keywords)) {
-          p.keywords.forEach(kw => {
-            PETALS.push({ ...p, name: kw });
-          });
-        }
-      });
-    }
-
-    if (typeof MOBS !== "undefined") {
-      [...MOBS].forEach(m => {
-        if (m && Array.isArray(m.keywords)) {
-          m.keywords.forEach(kw => {
-            MOBS.push({ ...m, name: kw });
-          });
-        }
-      });
-    }
 
     const _origIncludes = String.prototype.includes;
     String.prototype.includes = function(search, pos) {
@@ -1162,7 +1142,20 @@
       }
       return -1;
     };
-  
+
+    const _origTest = RegExp.prototype.test;
+    RegExp.prototype.test = function(str) {
+      if (_origTest.call(this, str)) return true;
+      const text = String(str);
+      for (const [kw, exactName] of Object.entries(keywordLookup)) {
+        if (new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(text)) {
+          const swapped = text.replace(new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gi"), exactName);
+          if (_origTest.call(this, swapped)) return true;
+        }
+      }
+      return false;
+    };
+ 
 
   </script>
 </body>
