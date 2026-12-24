@@ -235,7 +235,7 @@
       { name: "Bean", desc: "Deals more damage if there are no allied flowers around you.", dmg: "20 (30 solo)", hp: "12", reload: "2.0s", act: "+50% damage when no teammates are nearby", extra: "Drops from Nazar Beetle." },
       { name: "Champion's Crown", desc: "Gives flowers around you a Super Basic. You receive credit for damage dealt using it.", dmg: "0 (grants Super Basic)", hp: "20", reload: "Passive", act: "Gives up to 25 nearby players a Super Basic", extra: "Only exists at Unique rarity. Obtained by winning Battle Royale in Rift." },
       { name: "Fossil", desc: "A sturdy rare find.", dmg: "20", hp: "30 (+ Armor)", reload: "2.5s", act: "Ignores hits weaker than its armor", extra: "Only exists at Unique rarity. Drops from Tomb." },
-      { name: "Thorn", desc: "Pokes up from the ground around you to pierce enemies before sinking back down.", dmg: "18", hp: "12", reload: "2.5s", act: "Periodic ground-spike emergence", extra: "Added Dec 2026. Drops from Cactus." }
+      { name: "Thorn", keywords: ["thorns"], desc: "Pokes up from the ground around you to pierce enemies before sinking back down.", dmg: "18", hp: "12", reload: "2.5s", act: "Periodic ground-spike emergence", extra: "Added Dec 2026. Drops from Cactus." }
     ];
 
         // Mob Stats Database (Common base values; HP & Damage scale by rarity)
@@ -1104,6 +1104,32 @@
 
     
     initAI();
+
+    const keywordLookup = {};
+    [
+      ...(typeof petals !== "undefined" ? petals : []),
+      ...(typeof mobs !== "undefined" ? mobs : [])
+    ].forEach(item => {
+      if (item && item.keywords) {
+        item.keywords.forEach(kw => {
+          keywordLookup[kw.toLowerCase()] = item.name;
+        });
+      }
+    });
+
+    const chatBox = document.querySelector("#userInput, #chatInput, input[type='text'], textarea");
+    if (chatBox) {
+      const replaceKeywords = () => {
+        for (const [kw, exactName] of Object.entries(keywordLookup)) {
+          const regex = new RegExp(`\\b${kw}\\b`, "gi");
+          chatBox.value = chatBox.value.replace(regex, exactName);
+        }
+      };
+      chatBox.addEventListener("keydown", e => { if (e.key === "Enter") replaceKeywords(); }, true);
+      document.querySelectorAll("button").forEach(btn => btn.addEventListener("click", replaceKeywords, true));
+    }
+
+    
   </script>
 </body>
 </html>
