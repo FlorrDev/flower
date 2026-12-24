@@ -1105,45 +1105,41 @@
     
     initAI();
 
-                const keywordLookup = {};
-    [
-      ...(typeof PETALS !== "undefined" ? PETALS : []),
-      ...(typeof MOBS !== "undefined" ? MOBS : [])
-    ].forEach(item => {
-      if (item && Array.isArray(item.keywords)) {
-        item.keywords.forEach(kw => {
-          keywordLookup[kw.toLowerCase().trim()] = item.name;
+                   const keywordToReal = {};
+    if (typeof PETALS !== "undefined") {
+      [...PETALS].forEach(p => {
+        if (p && Array.isArray(p.keywords)) {
+          p.keywords.forEach(kw => {
+            keywordToReal[kw.toLowerCase()] = p.name;
+            PETALS.push({ ...p, name: kw });
+          });
+        }
+      });
+    }
+
+    if (typeof MOBS !== "undefined") {
+      [...MOBS].forEach(m => {
+        if (m && Array.isArray(m.keywords)) {
+          m.keywords.forEach(kw => {
+            keywordToReal[kw.toLowerCase()] = m.name;
+            MOBS.push({ ...m, name: kw });
+          });
+        }
+      });
+    }
+
+    if (typeof chatEl !== "undefined" && chatEl) {
+      new MutationObserver(() => {
+        chatEl.querySelectorAll(".msg.bot").forEach(botMsg => {
+          for (const [kw, realName] of Object.entries(keywordToReal)) {
+            const regex = new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gi");
+            if (regex.test(botMsg.innerHTML)) {
+              botMsg.innerHTML = botMsg.innerHTML.replace(regex, realName);
+            }
+          }
         });
-      }
-    });
-
-    const _origIncludes = String.prototype.includes;
-    String.prototype.includes = function(search, pos) {
-      if (_origIncludes.call(this, search, pos)) return true;
-      const lowerSearch = String(search).toLowerCase();
-      for (const [kw, exactName] of Object.entries(keywordLookup)) {
-        if (exactName.toLowerCase() === lowerSearch) {
-          if (new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(this)) return true;
-        }
-      }
-      return false;
-    };
-
-    const _origIndexOf = String.prototype.indexOf;
-    String.prototype.indexOf = function(search, pos) {
-      const idx = _origIndexOf.call(this, search, pos);
-      if (idx !== -1) return idx;
-      const lowerSearch = String(search).toLowerCase();
-      for (const [kw, exactName] of Object.entries(keywordLookup)) {
-        if (exactName.toLowerCase() === lowerSearch) {
-          const m = this.match(new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i"));
-          if (m) return m.index;
-        }
-      }
-      return -1;
-    };
-
- 
+      }).observe(chatEl, { childList: true, subtree: true });
+    }
 
   </script>
 </body>
