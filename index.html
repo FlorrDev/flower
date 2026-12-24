@@ -1105,17 +1105,37 @@
     
     initAI();
 
-         const keywordLookup = {};
+          const keywordLookup = {};
     [
       ...(typeof PETALS !== "undefined" ? PETALS : []),
       ...(typeof MOBS !== "undefined" ? MOBS : [])
     ].forEach(item => {
-      if (item && item.keywords) {
+      if (item && Array.isArray(item.keywords)) {
         item.keywords.forEach(kw => {
-          keywordLookup[kw.toLowerCase()] = item.name;
+          keywordLookup[kw.toLowerCase().trim()] = item.name;
         });
       }
     });
+
+    if (typeof PETALS !== "undefined") {
+      [...PETALS].forEach(p => {
+        if (p && Array.isArray(p.keywords)) {
+          p.keywords.forEach(kw => {
+            PETALS.push({ ...p, name: kw });
+          });
+        }
+      });
+    }
+
+    if (typeof MOBS !== "undefined") {
+      [...MOBS].forEach(m => {
+        if (m && Array.isArray(m.keywords)) {
+          m.keywords.forEach(kw => {
+            MOBS.push({ ...m, name: kw });
+          });
+        }
+      });
+    }
 
     const _origIncludes = String.prototype.includes;
     String.prototype.includes = function(search, pos) {
@@ -1123,12 +1143,26 @@
       const lowerSearch = String(search).toLowerCase();
       for (const [kw, exactName] of Object.entries(keywordLookup)) {
         if (exactName.toLowerCase() === lowerSearch) {
-          const regex = new RegExp(`\\b${kw}\\b`, "i");
-          if (regex.test(this)) return true;
+          if (new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(this)) return true;
         }
       }
       return false;
     };
+
+    const _origIndexOf = String.prototype.indexOf;
+    String.prototype.indexOf = function(search, pos) {
+      const idx = _origIndexOf.call(this, search, pos);
+      if (idx !== -1) return idx;
+      const lowerSearch = String(search).toLowerCase();
+      for (const [kw, exactName] of Object.entries(keywordLookup)) {
+        if (exactName.toLowerCase() === lowerSearch) {
+          const m = this.match(new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i"));
+          if (m) return m.index;
+        }
+      }
+      return -1;
+    };
+  
 
   </script>
 </body>
