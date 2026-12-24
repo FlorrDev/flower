@@ -1104,11 +1104,11 @@
 
     
     initAI();
-
+    
     const keywordLookup = {};
     [
-      ...(typeof petals !== "undefined" ? petals : []),
-      ...(typeof mobs !== "undefined" ? mobs : [])
+      ...(typeof PETALS !== "undefined" ? PETALS : []),
+      ...(typeof MOBS !== "undefined" ? MOBS : [])
     ].forEach(item => {
       if (item && item.keywords) {
         item.keywords.forEach(kw => {
@@ -1129,7 +1129,6 @@
       document.querySelectorAll("button").forEach(btn => btn.addEventListener("click", replaceKeywords, true));
     }
 
-    
   </script>
 </body>
 </html>
