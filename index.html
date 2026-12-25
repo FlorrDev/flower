@@ -1157,11 +1157,11 @@ if (typeof chatEl !== "undefined" && chatEl) {
 }
 
 
-    (function () {
-  // 1. Add your banned words here (lowercase)
+(function () {
+  // Add as many banned words as you want inside the brackets:
   const BANNED_WORDS = ["badword1", "badword2", "badword3"];
 
-  const REQUIRED_PHRASE = "I have previously said things which I regret. Now I ponder in silence.";
+  const REQUIRED_PHRASE = "I have previously said things which I regret.";
   const BAN_DURATION_MS = 15 * 60 * 1000;
   const STORAGE_KEY = "florrio_chat_ban_until";
 
@@ -1170,15 +1170,21 @@ if (typeof chatEl !== "undefined" && chatEl) {
     "i"
   );
 
-  const inputEl = document.querySelector("input[type='text'], textarea");
+  // Find ANY text-like input or textarea on the page
+  const inputEl = document.querySelector(
+    "textarea, input:not([type]), input[type='text'], input[type='search']"
+  );
   const sendBtn =
-    document.querySelector("button[type='submit'], #send-btn, #send, button") ||
-    (inputEl && inputEl.parentElement.querySelector("button"));
+    (inputEl && inputEl.parentElement && inputEl.parentElement.querySelector("button, [role='button'], input[type='submit']")) ||
+    document.querySelector("button[type='submit'], #send-btn, #send, button");
   const chatBox = document.querySelector(
-    "#chat-messages, #messages, #chatbox, #chat-container, .messages, .chat-messages, main"
+    "#chat-messages, #messages, #chatbox, #chat-container, #chat, .messages, .chat-messages, .chat-box, main"
   );
 
-  if (!inputEl || !sendBtn) return;
+  if (!inputEl) {
+    console.warn("Ban script: Could not find chat input box.");
+    return;
+  }
 
   function getRemainingMs() {
     const until = Number(localStorage.getItem(STORAGE_KEY) || 0);
@@ -1188,6 +1194,13 @@ if (typeof chatEl !== "undefined" && chatEl) {
       return 0;
     }
     return left;
+  }
+
+  // Automatically replace whatever is in the box with the regret phrase while banned
+  function enforcePhrase() {
+    if (getRemainingMs() > 0 && inputEl.value !== REQUIRED_PHRASE) {
+      inputEl.value = REQUIRED_PHRASE;
+    }
   }
 
   function renderBanMessages(botText) {
@@ -1213,63 +1226,63 @@ if (typeof chatEl !== "undefined" && chatEl) {
     chatBox.scrollTop = chatBox.scrollHeight;
   }
 
-  function syncUI() {
-    const left = getRemainingMs();
-    if (left > 0) {
-      inputEl.value = REQUIRED_PHRASE;
-      inputEl.readOnly = true;
-    } else if (inputEl.readOnly) {
-      inputEl.value = "";
-      inputEl.readOnly = false;
-    }
-  }
-
-  function interceptSend(e) {
+  function handleAttempt(e) {
     const text = inputEl.value.trim();
     if (!text) return;
 
     const left = getRemainingMs();
 
+    // Case 1: Already banned -> replace text & block AI reply
     if (left > 0) {
       e.preventDefault();
       e.stopImmediatePropagation();
+      inputEl.value = REQUIRED_PHRASE;
       const mins = Math.ceil(left / 60000);
       renderBanMessages(
         `You are not allowed to chat right now because of past inappropriate messages. You’ll be able to chat again in ${mins} ${mins === 1 ? "minute" : "minutes"}.`
       );
-      syncUI();
       return;
     }
 
+    // Case 2: Just said a banned word -> start 15-min ban, replace text & block AI reply
     if (bannedRegex.test(text)) {
       e.preventDefault();
       e.stopImmediatePropagation();
       localStorage.setItem(STORAGE_KEY, String(Date.now() + BAN_DURATION_MS));
+      inputEl.value = REQUIRED_PHRASE;
       renderBanMessages(
         "You are not allowed to chat right now because of past inappropriate messages. You’ll be able to chat again in 15 minutes."
       );
-      syncUI();
     }
   }
 
-  sendBtn.addEventListener("click", interceptSend, true);
-  inputEl.addEventListener(
-    "keydown",
-    function (e) {
-      if (e.key === "Enter" && !e.shiftKey) interceptSend(e);
-    },
-    true
-  );
+  // Instantly overwrite anything they try to type/paste while banned
+  inputEl.addEventListener("input", enforcePhrase, true);
+  inputEl.addEventListener("focus", enforcePhrase, true);
 
+  // Intercept sending via button click, Enter key, or form submit
+  if (sendBtn) {
+    sendBtn.addEventListener("click", handleAttempt, true);
+  }
+  ["keydown", "keypress"].forEach((evt) => {
+    inputEl.addEventListener(
+      evt,
+      function (e) {
+        if (e.key === "Enter" && !e.shiftKey) handleAttempt(e);
+      },
+      true
+    );
+  });
   if (inputEl.form) {
-    inputEl.form.addEventListener("submit", interceptSend, true);
+    inputEl.form.addEventListener("submit", handleAttempt, true);
   }
 
-  syncUI();
-  setInterval(syncUI, 3000);
+  // Run on page load and keep checking every second
+  enforcePhrase();
+  setInterval(enforcePhrase, 1000);
 })();
 
-
+    
   </script>
 </body>
 </html>
