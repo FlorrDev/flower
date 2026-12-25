@@ -1157,6 +1157,119 @@ if (typeof chatEl !== "undefined" && chatEl) {
 }
 
 
+    (function () {
+  // 1. Add your banned words here (lowercase)
+  const BANNED_WORDS = ["badword1", "badword2", "badword3"];
+
+  const REQUIRED_PHRASE = "I have previously said things which I regret. Now I ponder in silence.";
+  const BAN_DURATION_MS = 15 * 60 * 1000;
+  const STORAGE_KEY = "florrio_chat_ban_until";
+
+  const bannedRegex = new RegExp(
+    `\\b(${BANNED_WORDS.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`,
+    "i"
+  );
+
+  const inputEl = document.querySelector("input[type='text'], textarea");
+  const sendBtn =
+    document.querySelector("button[type='submit'], #send-btn, #send, button") ||
+    (inputEl && inputEl.parentElement.querySelector("button"));
+  const chatBox = document.querySelector(
+    "#chat-messages, #messages, #chatbox, #chat-container, .messages, .chat-messages, main"
+  );
+
+  if (!inputEl || !sendBtn) return;
+
+  function getRemainingMs() {
+    const until = Number(localStorage.getItem(STORAGE_KEY) || 0);
+    const left = until - Date.now();
+    if (left <= 0) {
+      localStorage.removeItem(STORAGE_KEY);
+      return 0;
+    }
+    return left;
+  }
+
+  function renderBanMessages(botText) {
+    if (!chatBox) {
+      alert(botText);
+      return;
+    }
+
+    const existingBubbles = chatBox.querySelectorAll("div, p, li");
+    const userTemplate = existingBubbles.length >= 2 ? existingBubbles[existingBubbles.length - 2] : null;
+    const botTemplate = existingBubbles.length >= 1 ? existingBubbles[existingBubbles.length - 1] : null;
+
+    const userMsg = userTemplate ? userTemplate.cloneNode(false) : document.createElement("div");
+    userMsg.textContent = REQUIRED_PHRASE;
+    if (!userTemplate) userMsg.style.cssText = "margin:8px 0;font-weight:bold;";
+
+    const botMsg = botTemplate ? botTemplate.cloneNode(false) : document.createElement("div");
+    botMsg.textContent = botText;
+    if (!botTemplate) botMsg.style.cssText = "margin:8px 0;";
+
+    chatBox.appendChild(userMsg);
+    chatBox.appendChild(botMsg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function syncUI() {
+    const left = getRemainingMs();
+    if (left > 0) {
+      inputEl.value = REQUIRED_PHRASE;
+      inputEl.readOnly = true;
+    } else if (inputEl.readOnly) {
+      inputEl.value = "";
+      inputEl.readOnly = false;
+    }
+  }
+
+  function interceptSend(e) {
+    const text = inputEl.value.trim();
+    if (!text) return;
+
+    const left = getRemainingMs();
+
+    if (left > 0) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const mins = Math.ceil(left / 60000);
+      renderBanMessages(
+        `You are not allowed to chat right now because of past inappropriate messages. You’ll be able to chat again in ${mins} ${mins === 1 ? "minute" : "minutes"}.`
+      );
+      syncUI();
+      return;
+    }
+
+    if (bannedRegex.test(text)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      localStorage.setItem(STORAGE_KEY, String(Date.now() + BAN_DURATION_MS));
+      renderBanMessages(
+        "You are not allowed to chat right now because of past inappropriate messages. You’ll be able to chat again in 15 minutes."
+      );
+      syncUI();
+    }
+  }
+
+  sendBtn.addEventListener("click", interceptSend, true);
+  inputEl.addEventListener(
+    "keydown",
+    function (e) {
+      if (e.key === "Enter" && !e.shiftKey) interceptSend(e);
+    },
+    true
+  );
+
+  if (inputEl.form) {
+    inputEl.form.addEventListener("submit", interceptSend, true);
+  }
+
+  syncUI();
+  setInterval(syncUI, 3000);
+})();
+
+
   </script>
 </body>
 </html>
